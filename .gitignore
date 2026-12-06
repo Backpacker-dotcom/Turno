@@ -1,3 +1,4 @@
 build-android/
 *.apk
 *.jks
+__pycache__/

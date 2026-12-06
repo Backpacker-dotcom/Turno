@@ -25,21 +25,7 @@ const PRESETS=['08:00-16:00','16:00-24:00','24:00-08:00','09:00-17:00','08:00-20
 const SH_PRE={Sabah:['08:00-16:00','09:00-17:00','08:00-20:00'],Akşam:['16:00-24:00','12:00-20:00','16:00-04:00'],Gece:['24:00-08:00','20:00-08:00','22:00-06:00'],Gündüz:['09:00-17:00','08:00-16:00','10:00-18:00']};
 const CODES=['H-OFF','E-OFF','Y-İZİN','RAPOR'];
 const REASONS=['İstifa','İşveren feshi','Deneme süresinde fesih','Emeklilik','Diğer'];
-const SEED=[
- ['ufuk','Ufuk Gülen','FOM','ortunc','2019-03-11',96,[['2026-05-18',3]]],
- ['irem','İrem Yıldız','Supervisor','ortunc','2022-05-02',44,[]],
- ['ugur','Uğur Karaduman','Görev girilmemiş','ortunc','2023-04-17',28,[]],
- ['ismail','İsmail Can Naz','Vardiya Amiri','ortunc','2021-01-04',60,[['2026-09-02',2]]],
- ['melisa','Melisa Ümit','Receptionist','ortunc','2026-09-01',0,[]],
- ['goktug','Göktuğ Çeliksüngü','Receptionist','ortunc','2026-08-25',0,[]],
- ['salih','Salih Ada Teker','Receptionist','ortunc','2025-10-27',0,[]],
- ['mehmet','Mehmet Yaşar','Receptionist','ortunc','2024-06-03',20,[['2026-09-28',4]]],
- ['sule','Şule Ermiş','Görev girilmemiş','spa','2018-02-19',118,[]],
- ['budiani','Ni Kadek Budiani','Masöz','spa','2025-04-01',6,[]],
- ['beyza','Beyza Erdem','Supervisor','elia','2020-07-15',80,[['2026-08-03',4],['2026-09-21',4]]],
- ['mert','Mert Denizoğlu','Receptionist','elia','2024-11-11',10,[['2026-05-04',12],['2026-06-08',8],['2026-09-14',4]]],
- ['baris','Barış Aygün','Receptionist','elia','2025-12-01',0,[['2026-06-29',4],['2026-09-07',4]]]
-];
+const SEED=[];/* başlangıç verisi yok: gerçek personel listesi koda konmaz; veri cihazda ve Firebase'de durur */
 const iso=x=>x.toISOString().slice(0,10);
 const D=s=>new Date(s+'T00:00:00Z');
 const addD=(s,n)=>{const x=D(s);x.setUTCDate(x.getUTCDate()+n);return iso(x)};

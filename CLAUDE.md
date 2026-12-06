@@ -15,7 +15,6 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 | `src/bundle.json` | Paket haritası (uuid → dosya). Elle değiştirme. |
 | `tools/unpack.py` | `index.html` → `src/` (biri GitHub'da index.html'i elle değiştirirse önce bunu çalıştır). |
 | `tools/build.py` | `src/` → `index.html`. Değişmeyen parçalar aynen kalır; hiçbir şey değişmediyse çıktı bayt bayt aynıdır. |
-| `logic.js` | **Eski kopya** (portal, yetkiler, veri kontrolü yok). Kullanılmıyor; referans alma. |
 | `.github/workflows/android.yml` | APK'yı üreten iş akışı; Java/Android kodu bu dosyanın içinde heredoc olarak yazılı. |
 | `release.keystore` | APK imza anahtarı. Silme/değiştirme: değişirse telefonlardaki uygulama güncellenemez. |
 
@@ -90,6 +89,8 @@ Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` 
 “Günler” satırında Pzt–Paz tarihleri; “Ortunç Otel”/“Elia Otel” blok başlıkları; isim satırında 7 hücre; altındaki görev ve lokasyon satırları okunur. `.xls` desteklenmez.
 
 ## Notlar
+
+- **Gerçek personel verisi depoya konmaz** (depo herkese açık). `SEED` boş; uygulama boş açılır, veri cihazda ve Firebase'de durur. Testler `tools/test/fixture.py`'deki uydurma ekibi kullanır. Ekran görüntüsü, örnek ve commit mesajlarında da gerçek personel adı kullanma.
 
 - Turno'da yapay zekâ / prompt kullanımı yok; tamamen kural tabanlı.
 - Firebase kuralları README'de. Ekip kodu tahmin edilemez olmalı; mümkünse gizli anahtar + kapalı kurallar.
