@@ -50,7 +50,9 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 - Lokasyonlar `LOC`: Ortunç Otel ve Elia Otel (Sabah 08–16 / Akşam 16–24 / Gece 24–08), Spa (Gündüz, tek vardiya).
 - Hücre kodları (`normRaw`/`parseCell`): `HH:MM-HH:MM` çalışma; `OFF`/`H-OFF` hafta tatili; `A-OFF`/`B-OFF`/`E-OFF` → **E-OFF** (fazla mesai izni, −7,5 sa); `Y-İZİN` yıllık izin (1 gün düşer); `RAPOR`.
 - Günlük norm `DAY = 7,5 sa`. Çalışma saati = vardiya süresi − 0,5 sa mola. 7,5'i aşan kısım fazla mesai, altı eksik.
-- Fazla mesai bakiyesi (`calc`): her kayıt 1:1 alacak; **120 gün** (`EXP`) içinde kullanılmazsa kalan 1:1,5'e çevrilir. E-OFF kullanımı önce 1:1,5'ten, sonra 1:1'den, en eskiden düşer; karşılanmayan kısım **borç** olur, borç yeni fazla mesaiden kapanır (borca ×1,5 uygulanmaz).
+- Fazla mesai bakiyesi (`calc`): her kayıt 1:1 alacak; **4 takvim ayı** (`EXP`, ay sonu kırpılır: 31 Eki → 28/29 Şub) içinde kullanılmazsa kalan ×1,5 ile 1:1,5'e geçer. E-OFF (7,5 sa) önce 1:1,5'ten, sonra 1:1'den, en eskiden düşer; karşılanmayan kısım 1:1 alanını **eksiye** indirir (`borc`, ekranda `b11 = p11 − borc`), yeni fazla mesai önce eksiyi kapatır (eksiye ×1,5 uygulanmaz).
+- Bakiye gösterimi her yerde işaretli: `sg()` (+/−/0) ve `sgc()` (yeşil/kırmızı/gri). Ayrı "Borç" kutusu yok; eksi, 1:1 alanında görünür. Toplam = `net`.
+- Çizelgeden otomatik: 7,5 saati aşan çalışma → fazla mesai; 7,5'in altındaki çalışma günü → aradaki fark "Eksik çalışma" olarak bakiyeden düşer; E-OFF hücresi → 7,5 sa düşer.
 - Yıllık izin (`ent`/`entY`): 1–5 yıl 14 gün, 6–14 yıl 20 gün, 15+ yıl 26 gün; 18 yaş ve altı ya da 50 ve üstü en az 20 gün. Hak, işe giriş yıl dönümünde doğar.
 - Deneme süresi 2 ay. İşten çıkışta `exitRows`: kalan izin, alacak 1:1 / 1:1,5, borç, ödenmemiş hafta tatili, net saat, kıdem.
 - Hatırlatıcılar (`buildReminders`, 14 gün ileri, en çok 150): 09:30 bekleyen talepler, 18:00 yarının vardiyası, yıllık izne çıkış/dönüş, izin hakkı (7 gün önce ve günü), doğum günü (önceki akşam ve 09:00), ekip olayları. Ayarlar `cfg.notif.{talep,yarin,izin,dogum,ekip}`.
@@ -74,4 +76,6 @@ Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` 
 
 - Turno'da yapay zekâ / prompt kullanımı yok; tamamen kural tabanlı.
 - Firebase kuralları README'de. Ekip kodu tahmin edilemez olmalı; mümkünse gizli anahtar + kapalı kurallar.
+- **Bilinen güvenlik açığı:** portal linkinde veritabanı adresi ve ekip kodu var; portal tüm ekip verisini (yöneticilerin `pin`'leri dahil) indirir ve kurallar yazmaya açık. Çözüm için Firebase Auth / kişi başı erişim gerekir.
+- E-posta bildirimleri formsubmit.co üzerinden gider (adres ilk kullanımda onay ister).
 - Hesaplar bilgilendirme amaçlı; resmi bordro ve SGK kayıtları esastır.

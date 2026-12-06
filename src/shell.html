@@ -544,13 +544,13 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
 
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">alacak · borç</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">+ alacak · − eksi</span></div>
+      <div style="padding:12px 14px;border-radius:14px;background:{{ d.netBg }}"><div style="font:600 12px var(--f);color:var(--muted)">Toplam bakiye</div><div style="font:800 28px var(--f);color:{{ d.netC }};font-variant-numeric:tabular-nums">{{ d.net }}</div><div style="font:600 12px/1.35 var(--f);color:{{ d.netC }}">{{ d.netTxt }}</div></div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Alacak 1:1 · 4 ay içinde</div><div style="font:800 22px var(--f)">{{ d.p11 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Alacak 1:1,5 · süre dışı</div><div style="font:800 22px var(--f);color:{{ d.p15C }}">{{ d.p15 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Borç · 1:1 eksi</div><div style="font:800 22px var(--f);color:{{ d.borcC }}">{{ d.borc }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft)"><div style="font:600 12px var(--f);color:var(--ol-ink)">Net</div><div style="font:800 22px var(--f);color:{{ d.netC }}">{{ d.net }}</div></div>
+        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1,5 · 4 ayı geçen (×1,5)</div><div style="font:800 22px var(--f);color:{{ d.p15C }};font-variant-numeric:tabular-nums">{{ d.p15 }}</div></div>
+        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1 · son 4 ay</div><div style="font:800 22px var(--f);color:{{ d.p11C }};font-variant-numeric:tabular-nums">{{ d.p11 }}</div></div>
       </div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">E-OFF (7,5 sa) önce 1:1,5'ten, yetmezse 1:1'den düşer; o da yetmezse 1:1 eksiye iner.</div>
     </div>
     <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
       <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>{{ w.text }}</span></div>
@@ -1142,13 +1142,13 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
   </sc-if>
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">alacak · borç</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">+ alacak · − eksi</span></div>
+      <div style="padding:12px 14px;border-radius:14px;background:{{ d.netBg }}"><div style="font:600 12px var(--f);color:var(--muted)">Toplam bakiye</div><div style="font:800 28px var(--f);color:{{ d.netC }};font-variant-numeric:tabular-nums">{{ d.net }}</div><div style="font:600 12px/1.35 var(--f);color:{{ d.netC }}">{{ d.netTxt }}</div></div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Alacak 1:1 · 4 ay içinde</div><div style="font:800 22px var(--f)">{{ d.p11 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Alacak 1:1,5 · süre dışı</div><div style="font:800 22px var(--f);color:{{ d.p15C }}">{{ d.p15 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Borç · 1:1 eksi</div><div style="font:800 22px var(--f);color:{{ d.borcC }}">{{ d.borc }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft)"><div style="font:600 12px var(--f);color:var(--ol-ink)">Net</div><div style="font:800 22px var(--f);color:{{ d.netC }}">{{ d.net }}</div></div>
+        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1,5 · 4 ayı geçen (×1,5)</div><div style="font:800 22px var(--f);color:{{ d.p15C }};font-variant-numeric:tabular-nums">{{ d.p15 }}</div></div>
+        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1 · son 4 ay</div><div style="font:800 22px var(--f);color:{{ d.p11C }};font-variant-numeric:tabular-nums">{{ d.p11 }}</div></div>
       </div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">E-OFF (7,5 sa) önce 1:1,5'ten, yetmezse 1:1'den düşer; o da yetmezse 1:1 eksiye iner.</div>
     </div>
     <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
       <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>{{ w.text }}</span></div>

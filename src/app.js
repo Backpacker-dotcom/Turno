@@ -57,11 +57,13 @@ const r2=n=>Math.round(n*100)/100;
 const nf=n=>String(Math.round(n*10)/10).replace('.',',');
 const sa=n=>nf(n)+' sa';
 const neg=n=>n>0?'−'+sa(n):'0 sa';
+const sg=n=>n>0.004?'+'+sa(n):n<-0.004?'−'+sa(-n):'0 sa';
+const sgc=n=>n>0.004?'var(--ol-ink)':n<-0.004?'var(--tc)':'var(--muted)';
 const norm=s=>String(s||'').toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/\s+/g,' ').trim();
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 const byD=(a,b)=>a.d<b.d?-1:a.d>b.d?1:0;
 const ent=n=>n<=5?14:n<15?20:26;
-const EXP=d=>addD(d,120);
+const EXP=d=>{const x=addM(d,4);return x.slice(8)===d.slice(8)?x:addD(x.slice(0,8)+'01',-1);};/* 4 takvim ayı; 31 Eki → 28/29 Şub */
 const ageAt=(b,d)=>{if(!b||!/^\d{4}-\d{2}-\d{2}$/.test(b))return null;let a=+d.slice(0,4)-+b.slice(0,4);if(d.slice(5)<b.slice(5))a--;return a;};
 const entY=(s,k)=>{let n=ent(k);const a=ageAt(s.birth,addM(s.start,12*k));if(a!=null&&(a<=18||a>=50))n=Math.max(n,20);return n;};
 function eoffSplit(p15,p11,h){const a=Math.min(Math.max(p15,0),h),b=Math.min(Math.max(p11,0),r2(h-a));return {from15:r2(a),from11:r2(b),debt:r2(h-a-b)};}
@@ -162,17 +164,16 @@ function calc(s0){
   const next=addM(s.start,12*(y+1));
   const probEnd=addM(s.start,2),probTotal=diff(probEnd,s.start),probLeft=diff(probEnd,TODAY);
   const months=Math.max(0,Math.floor(diff(ref,s.start)/30.44));
-  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>h.d.slice(0,7)>=TODAY.slice(0,7)).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
+  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),b11:r2(p11-borc),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>h.d.slice(0,7)>=TODAY.slice(0,7)).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
 }
 const toRaw=(a,b)=>a+'-'+(b==='00:00'?'24:00':b);
 const tenure=c=>c.years>0?c.years+' yıl '+(c.months-c.years*12)+' ay':c.months+' ay';
 function exitRows(c,s){return [
   {k:'Kalan yıllık izin',v:c.left+' gün',sub:c.left>0?'Kullanılmayan izin ücreti ödenir':c.left<0?'Fazla kullanılmış izin':'Kalan izin yok',c:c.left<0?RED:INK},
-  {k:'Alacak 1:1',v:sa(c.p11),sub:'Fazla mesai alacağı',c:INK},
-  {k:'Alacak 1:1,5',v:sa(c.p15),sub:'Süre dışı, ×1,5 hesaplı',c:INK},
-  {k:'Borç · 1:1 eksi',v:neg(c.borc),sub:c.borc>0?'E-OFF eksi bakiye, ×1,5 uygulanmaz':'Borç yok',c:c.borc>0?RED:INK},
+  {k:'1:1,5 bakiyesi',v:sg(c.p15),sub:'4 ayı geçen mesai, ×1,5 hesaplı',c:sgc(c.p15)},
+  {k:'1:1 bakiyesi',v:sg(c.b11),sub:c.b11<0?'Eksi bakiye: personelin borcu (×1,5 uygulanmaz)':'Son 4 ayın mesaisi',c:sgc(c.b11)},
   {k:'Kullanılmayan hafta tatili',v:(c.hwDue||0)+' gün',sub:c.hwDue?'Bordroda ayrı kalem, ödenecek':'Ödenecek gün yok',c:c.hwDue?RED:INK},
-  {k:'Net saat',v:sa(c.net),sub:c.net>=0?'Personel lehine':'Personel aleyhine',c:c.net<0?RED:INK},
+  {k:'Toplam saat bakiyesi',v:sg(c.net),sub:c.net>0?'Personel lehine':c.net<0?'Personel aleyhine':'Bakiye sıfır',c:sgc(c.net)},
   {k:'Kıdem',v:tenure(c),sub:'İşe giriş '+fd(s.start),c:INK}];}
 function cellView(c,home){/*v2*/
   const other=offHome(c,home);
@@ -526,11 +527,11 @@ class Component extends DCLogic {
         e.use.filter(u=>inR(u.d)).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:u.src+(u.note?' · '+u.note:''),vals:[u.src==='Erken çıkış'?'Erken çıkış':(u.note||'').startsWith('Eksik')?'Eksik çalışma':'E-OFF','−'+sa(u.h),'1:1,5 → 1:1 → eksi'],hi:[0,0,0]}));
         e.debt.filter(u=>inR(u.d)).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:u.src+(u.note?' · '+u.note:''),vals:['Devir borç','−'+sa(u.h),'1:1 eksi'],hi:[0,1,1]}));
         rows=X.sort((x,y)=>-byD(x,y));
-        summary=[{k:'Dönemde eklenen',v:sa(sum(e.fm.filter(r=>inR(r.d)),r=>r.h))},{k:'Alacak 1:1',v:sa(c.p11)},{k:'Alacak 1:1,5',v:sa(c.p15)},{k:'Borç',v:neg(c.borc)}];}
-      else{cols=['Dönem +','E-OFF / eksik','Devir borç','Alacak 1:1','Alacak 1:1,5','Borç','Net'];
+        summary=[{k:'Dönemde eklenen',v:sa(sum(e.fm.filter(r=>inR(r.d)),r=>r.h))},{k:'1:1,5',v:sg(c.p15)},{k:'1:1',v:sg(c.b11)},{k:'Toplam bakiye',v:sg(c.net)}];}
+      else{cols=['Dönem +','E-OFF / eksik','Devir borç','1:1,5','1:1','Toplam'];
         rows=list.map(s=>{const e=E[s.id],c=C[s.id],plus=sum(e.fm.filter(r=>inR(r.d)),r=>r.h),up=sum(e.use.filter(u=>inR(u.d)),u=>u.h),dp=sum(e.debt.filter(u=>inR(u.d)),u=>u.h);
-          return {title:s.name,sub:sub(s),vals:[plus?'+'+sa(plus):'—',up?'−'+sa(up):'—',dp?'−'+sa(dp):'—',sa(c.p11),sa(c.p15),neg(c.borc),sa(c.net)],hi:[plus>0,0,dp>0,0,c.p15>0,c.borc>0,c.net<0]};});
-        summary=[{k:'Personel',v:list.length},{k:'Dönemde eklenen',v:sa(sum(list,s=>sum(E[s.id].fm.filter(r=>inR(r.d)),r=>r.h)))},{k:'Toplam alacak',v:sa(sum(list,s=>C[s.id].alacak))},{k:'Toplam borç',v:neg(sum(list,s=>C[s.id].borc))}];}
+          return {title:s.name,sub:sub(s),vals:[plus?'+'+sa(plus):'—',up?'−'+sa(up):'—',dp?'−'+sa(dp):'—',sg(c.p15),sg(c.b11),sg(c.net)],hi:[plus>0,0,dp>0,0,c.b11<0,c.net<0]};});
+        summary=[{k:'Personel',v:list.length},{k:'Dönemde eklenen',v:sa(sum(list,s=>sum(E[s.id].fm.filter(r=>inR(r.d)),r=>r.h)))},{k:'Artı bakiyeler',v:sg(sum(list,s=>Math.max(0,C[s.id].net)))},{k:'Eksi bakiyeler',v:sg(sum(list,s=>Math.min(0,C[s.id].net)))}];}
     }
     if(K==='izin'){
       if(one){const e=E[one.id],c=C[one.id];cols=['Tür','Miktar','Kaynak'];const X=[];
@@ -768,8 +769,8 @@ class Component extends DCLogic {
     const stats=[
       {label:'Deneme süresinde',value:staff.filter(s=>C[s.id].inProb).length+' kişi'},
       {label:'Bu hafta fazla mesai',value:imported?sa(weekFm):'—'},
-      {label:'Alacak · 1:1 / 1:1,5',value:nf(sum(staff,s=>C[s.id].p11))+' / '+sa(sum(staff,s=>C[s.id].p15))},
-      {label:'Borç · 1:1 eksi',value:neg(sum(staff,s=>C[s.id].borc))}];
+      {label:'Artı bakiye · 1:1,5 / 1:1',value:sg(sum(staff,s=>C[s.id].p15))+' / '+sg(sum(staff,s=>Math.max(0,C[s.id].b11)))},
+      {label:'Eksi bakiye · '+staff.filter(s=>C[s.id].borc>0).length+' kişi',value:sg(-sum(staff,s=>C[s.id].borc))}];
     const impW=Object.keys(db.weeks).filter(w=>db.weeks[w].src==='import').sort();
     const LW=impW.filter(w=>w<=NXT).pop();
     const SC=LW&&LW>=addD(CUR,-7)?scanRows(db.weeks[LW].rows,all,LW,db.dismissed):{matched:[],hires:[],missing:[]};
@@ -780,10 +781,10 @@ class Component extends DCLogic {
     if(pendingN)alerts.push({tag:'TALEP',tagc:'tag-outline',name:'Gelecek günler',text:pendingN+' izin / vardiya talebi onay bekliyor.',value:pendingN+' adet',u:-8,open:()=>this.setState({tab:'ciz',wk:wkStart(pendR[0].from<TODAY?TODAY:pendR[0].from),view:'talep',staffId:null})});
     staff.forEach(s=>{const c=C[s.id],o=open(s.id);
       if(c.inProb&&c.probLeft<=30)alerts.push({tag:'DENEME SÜRESİ',tagc:'tag-accent',name:s.name,text:'Deneme süresi '+fd(c.probEnd)+' tarihinde bitiyor.',value:c.probLeft+' gün',u:c.probLeft,open:o});
-      c.act.filter(r=>r.left>0&&diff(r.exp,TODAY)<=warn).forEach(r=>alerts.push({tag:'DENKLEŞTİRME',tagc:'tag-outline',name:s.name,text:fd(r.d)+' tarihli '+sa(r.left)+' alacak '+fd(r.exp)+' tarihinde 4 ayı dolduruyor; kullanılmazsa 1:1,5 olur.',value:diff(r.exp,TODAY)+' gün',u:diff(r.exp,TODAY),open:o}));
-      if(c.expLeft>0)alerts.push({tag:'SÜRE DIŞI',tagc:'tag-accent',name:s.name,text:sa(c.expLeft)+' mesai 4 aylık denkleştirme süresi dışında; 1:1,5 oranıyla hesaplandı.',value:sa(c.p15),u:-1,open:o});
+      c.act.filter(r=>r.left>0&&diff(r.exp,TODAY)<=warn).forEach(r=>alerts.push({tag:'DENKLEŞTİRME',tagc:'tag-outline',name:s.name,text:fd(r.d)+' tarihli +'+sa(r.left)+' mesai '+fd(r.exp)+' tarihinde 4 ayı dolduruyor; kullanılmazsa ×1,5 ile 1:1,5 bakiyesine geçer.',value:diff(r.exp,TODAY)+' gün',u:diff(r.exp,TODAY),open:o}));
+      if(c.expLeft>0)alerts.push({tag:'SÜRE DIŞI',tagc:'tag-accent',name:s.name,text:sa(c.expLeft)+' mesai 4 ayı geçti; ×1,5 ile 1:1,5 bakiyesine yazıldı.',value:sg(c.p15),u:-1,open:o});
       if(c.hwDue>0)alerts.push({tag:'HAFTA TATİLİ',tagc:'tag-accent',name:s.name,text:c.hwDue+' hafta H-OFF kullanılmadı. Saat havuzuna eklenmez; bu ayın bordrosunda ayrı kalem olarak ödenir.',value:c.hwDue+' gün',u:3,open:o});
-      if(c.borc>0)alerts.push({tag:'BORÇ SAAT',tagc:'tag-neutral',name:s.name,text:'Bakiye eksiye düştü. Sonraki fazla mesailer önce bu borcu kapatır.',value:'−'+sa(c.borc),u:40,open:o});
+      if(c.borc>0)alerts.push({tag:'EKSİ BAKİYE',tagc:'tag-neutral',name:s.name,text:'1:1 bakiyesi eksiye düştü. Yeni fazla mesai önce bu eksiyi kapatır.',value:sg(-c.borc),u:40,open:o});
       if(c.nextIn<=30)alerts.push({tag:'İZİN HAKKI',tagc:'tag-neutral',name:s.name,text:fd(c.next)+' itibarıyla '+(c.years+1)+'. yıl dolar; +'+c.nextEnt+' gün yıllık izin eklenir.',value:c.nextIn+' gün',u:c.nextIn+2,open:o});});
     Object.keys(db.weeks).filter(w=>{const W=db.weeks[w];return W.sub&&!W.pub&&w>=CUR;}).forEach(w=>alerts.push({tag:'SON ONAY',tagc:'tag-accent',name:'Vardiya planı · '+wkLabel(w),text:db.weeks[w].sub.by+(MG?' son onaya gönderdi. Yönetici onayı bekleniyor.':' hazırladı ve son onayınıza gönderdi.'),value:MG?'Bekliyor':'Onayla',u:-11,open:()=>this.setState({tab:'ciz',wk:w,view:'hafta',staffId:null})}));
     [TODAY,addD(TODAY,1)].forEach((d,k)=>{const v=VW(wkStart(d));staff.forEach(s=>{const c=(v.cells[s.id]||[])[dow(d)];if(c&&(c.note||c.gor))alerts.push({tag:c.gor?'GÖREVLİ':'VARDİYA NOTU',tagc:'tag-outline',name:s.name,text:(k?'Yarın':'Bugün')+' · '+c.short+(c.gor?' · otel dışında görevli':'')+(c.note?' · '+c.note:''),value:k?'Yarın':'Bugün',u:-7+k*0.5,open:()=>this.setState({tab:'ciz',wk:wkStart(d),day:dow(d),view:'gun',staffId:null})});});});
@@ -886,15 +887,14 @@ class Component extends DCLogic {
       groups:Object.keys(rqG).sort().map(k=>({title:fs(k)+' – '+fs(addD(k,6)),sub:(k===wk?'Görüntülenen hafta · ':'')+rqG[k].length+' kayıt',items:rqG[k].map(reqItem)}))};
     const qn=norm(st.q||'');
     const staffRows=staff.filter(s=>(st.loc==='all'||s.home===st.loc)&&(!qn||s.key.includes(qn))).map(s=>{const c=C[s.id];
-      return {av:AV(s.name),name:s.name,hasNo:!!s.no,noTxt:s.no?'#'+s.no:'',noneTag:!s.no,sub:s.role+' · '+LOC[s.home].s+' · izin '+c.left+' g',inProb:c.inProb,probTxt:c.notStarted?'Başlıyor · '+c.startIn+' g':'Deneme · '+c.probLeft+' g',fmTxt:'Alacak '+sa(c.alacak)+(c.borc?' · borç '+sa(c.borc):''),open:open(s.id)};});
+      return {av:AV(s.name),name:s.name,hasNo:!!s.no,noTxt:s.no?'#'+s.no:'',noneTag:!s.no,sub:s.role+' · '+LOC[s.home].s+' · izin '+c.left+' g',inProb:c.inProb,probTxt:c.notStarted?'Başlıyor · '+c.startIn+' g':'Deneme · '+c.probLeft+' g',fmTxt:'Saat '+sg(c.net),open:open(s.id)};});
     const leftRows=all.filter(s=>s.status==='left'&&(!qn||s.key.includes(qn))).map(s=>({av:AV(s.name),name:s.name,sub:s.role+' · '+LOC[s.home].s+' · çıkış '+fd(s.exit.d)+' · '+s.exit.reason,open:open(s.id)}));
 
     let d={fmWarn:[],fmRecs:[],week:[],ledger:[],exitRows:[],reqs:[]};
     if(cur){const c=C[cur.id],e=E[cur.id];
       const fmWarn=[];
       c.act.filter(r=>r.left>0&&diff(r.exp,TODAY)<=warn).forEach(r=>fmWarn.push({text:sa(r.left)+' alacak '+fd(r.exp)+' tarihinde 4 ayı dolduruyor ('+diff(r.exp,TODAY)+' gün). Kullanılmazsa 1:1,5 oranına geçer.'}));
-      if(c.p15>0)fmWarn.push({text:'4 ayı dolan mesailer 1:1,5 hanesine ×1,5 ile geçti; kalan '+sa(c.p15)+'. İzin kullanımında her zaman 1 saat izin = 1 saat düşülür.'});
-      if(c.borc>0)fmWarn.push({text:'Bakiye eksiye düştü: borç '+sa(c.borc)+'. Personel fazla mesai yaptıkça önce bu borç kapanır, sonra bakiye artıya çıkar.'});
+      if(c.borc>0)fmWarn.push({text:'1:1 bakiyesi eksiye düştü ('+sg(-c.borc)+'). Yeni fazla mesai önce bu eksiyi kapatır, sonra bakiye artıya çıkar.'});
       const fmRecs=c.recs.slice().reverse().map(r=>{const ex=r.conv,bal=ex?r.left15:r.left;
         const st0=(r.paid>0?sa(r.paid)+' borca mahsup · ':'')+(ex?(r.c11>0?fd(r.exp)+' tarihinde 1:1,5’e geçti · '+sa(r.c11)+' × 1,5 = '+sa(r.c15)+(r.left15<r.c15?' · '+sa(r.c15-r.left15)+' kullanıldı':''):'4 ay dolmadan kullanıldı'):(r.left<=0?'Kullanıldı':'1:1 · '+fd(r.exp)+' tarihine kadar · '+diff(r.exp,TODAY)+' gün'));
         return {date:fd(r.d),h:(ex&&r.c11>0?'kalan '+sa(bal)+' · ':(bal<r.h&&!ex?'kalan '+sa(bal)+' / ':''))+'+'+sa(r.h),status:st0,sc:ex&&r.left15>0?RED:(bal<=0?'var(--color-neutral-600)':T)};});
@@ -918,7 +918,7 @@ class Component extends DCLogic {
         annualNote:(c.years===0?'Henüz 1 yıl dolmadı. İlk hak ediş ':c.years+' yıl tamamlandı. Sonraki hak ediş ')+fd(c.next)+' · +'+c.nextEnt+' gün ('+c.nextIn+' gün sonra). Kullanılmayan izin devreder. Hafta tatili günleri düşülmez.'+(()=>{const a=ageAt(cur.birth,c.next);return a!=null&&(a<=18||a>=50)?' Yaş kuralı: en az 20 gün.':'';})(),
         hasRap:c.rapN>0,rapN:c.rapN+' gün',rapYear:c.rapYear+' gün',rapRows:c.rapP.slice().reverse().map(p=>({label:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),src:p.src,n:p.n+' gün'})),
         hasHw:c.hw.length>0,hwRows:Object.entries(c.hw.reduce((o,h)=>{(o[h.d.slice(0,7)]=o[h.d.slice(0,7)]||[]).push(h);return o;},{})).sort((a,b)=>a[0]<b[0]?1:-1).map(([m,hs])=>{const paid=m<TODAY.slice(0,7);return {label:MONL[+m.slice(5)-1]+' '+m.slice(0,4),weeks:hs.map(h=>wkShort(h.w)).join(', '),n:hs.length+' gün',tag:paid?'Maaşla ödendi':'Ödenecek',tg:tgc(paid?'tag-neutral':'tag-accent')};}),
-        p11:sa(c.p11),p15:sa(c.p15),p15C:c.p15>0?RED:T,borc:neg(c.borc),borcC:c.borc>0?RED:T,net:sa(c.net),netC:c.net<0?RED:T,fmWarn,fmRecs,noRecs:!fmRecs.length,
+        p11:sg(c.b11),p11C:sgc(c.b11),p15:sg(c.p15),p15C:sgc(c.p15),borc:neg(c.borc),borcC:c.borc>0?RED:T,net:sg(c.net),netC:sgc(c.net),netBg:c.net<-0.004?'var(--tc-soft)':c.net>0.004?'var(--ol-soft)':'var(--chip)',netTxt:c.net<-0.004?'Eksi bakiye · personel aleyhine. Yeni fazla mesai önce bu eksiyi kapatır.':c.net>0.004?'Artı bakiye · personel lehine (kullanabileceği saat)':'Bakiye sıfır',fmWarn,fmRecs,noRecs:!fmRecs.length,
         left:isLeft,active:!isLeft,exitTxt:isLeft?fd(cur.exit.d)+' · '+cur.exit.reason:'',exitRows:isLeft?exitRows(snap,cur):[],
         hasWeek:!!cs,week:cs?cs.map((x0,i)=>{const x=x0||Object.assign({},EMPTYC,{loc:cur.home}),v=cellView(x,cur.home),a=cur.adj[CW[i]]||0;return Object.assign(v,{dn:DN[i]+' '+(+CW[i].slice(8)),note:a?(a>0?'+':'−')+nf(Math.abs(a)):(v.mark!=='transparent'?LOC[x.loc].s:'')});}):[],
         ledger:L,noLedger:!L.length,hasEditable:L.some(o=>o.canEdit),reqs:reqs.filter(r=>r.who===cur.id&&r.to>=TODAY).sort((x,y)=>x.from<y.from?-1:1).map(reqItem)};d.noReqs=!d.reqs.length;}
@@ -1056,7 +1056,7 @@ class Component extends DCLogic {
         {const ek=sum(cs,c=>c.type==='work'?c.eks||0:0),ekd=cs.map((c,j)=>c.type==='work'&&c.eks?DN[j]:null).filter(Boolean);if(ek)rv.writes.push({name:s.name,why:'Eksik çalışma · '+ekd.join(', ')+' (7,5 sa altı) → 1:1,5, sonra 1:1',amt:'−'+sa(ek),c:T});}
         [['yillik','Y-İZİN',1,' gün'],['eoff','E-OFF → 1:1,5, sonra 1:1',DAY,' sa']].forEach(([t,l,m,u])=>{const n=cs.filter(c=>c.type===t).length;if(n)rv.writes.push({name:s.name,why:l+' · '+n+' gün',amt:'−'+nf(n*m)+u,c:RED});});});
       rv.hires=SP.hires.map(x=>{const cs=x.r.c.map(parseCell),fi=cs.findIndex(c=>c.type==='work');return {name:pretty(x.r.name),text:LOC[x.r.sec].n+(x.r.role?' · '+pretty(x.r.role):'')+(fi>=0?' · ilk vardiya '+DN[fi]+' '+fs(PD[fi]):'')+' · '+cs.filter(c=>c.type==='work').length+' vardiya',go:()=>this.openHire(x.r,PR.w)};});
-      rv.missing=SP.missing.map(s=>{const c=C[s.id];return {name:s.name,text:s.role+' · '+LOC[s.home].s+' · kalan izin '+c.left+' gün · alacak '+sa(c.alacak)+(c.borc?' · borç '+sa(c.borc):''),exit:()=>this.openExit(s.id,PR.w),keep:()=>this.dismiss(s.id,PR.w)};});
+      rv.missing=SP.missing.map(s=>{const c=C[s.id];return {name:s.name,text:s.role+' · '+LOC[s.home].s+' · kalan izin '+c.left+' gün · saat bakiyesi '+sg(c.net),exit:()=>this.openExit(s.id,PR.w),keep:()=>this.dismiss(s.id,PR.w)};});
       rv.hasHires=rv.hires.length>0;rv.hasMissing=rv.missing.length>0;rv.hasChanges=rv.changes.length>0;
       rv.stats=[{k:'Eşleşen',v:SP.matched.length},{k:'Fazla mesai',v:sa(fmT)},{k:'Yeni isim',v:SP.hires.length},{k:'Çizelgede yok',v:SP.missing.length}];
       const keysM=new Set(SP.matched.map(x=>x.r.key)),emp=PR.rows.filter(r=>r.blank&&!keysM.has(r.key)).map(r=>pretty(r.name));
