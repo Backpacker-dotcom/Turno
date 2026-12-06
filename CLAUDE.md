@@ -49,7 +49,7 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 
 - Lokasyonlar `LOC`: Ortunç Otel ve Elia Otel (Sabah 08–16 / Akşam 16–24 / Gece 24–08), Spa (Gündüz, tek vardiya).
 - Hücre kodları (`normRaw`/`parseCell`): `HH:MM-HH:MM` çalışma; `OFF`/`H-OFF` hafta tatili; `A-OFF`/`B-OFF`/`E-OFF` → **E-OFF** (fazla mesai izni, −7,5 sa); `Y-İZİN` yıllık izin (1 gün düşer); `RAPOR`.
-- Günlük norm `DAY = 7,5 sa`. Çalışma saati = vardiya süresi − 0,5 sa mola. 7,5'i aşan kısım fazla mesai, altı eksik.
+- Günlük norm: personel otelde **8 saat** bulunur = 7,5 sa çalışma + 0,5 sa mola (`DAY = 7,5`). Otelde kalış 8 saati ne kadar aşarsa fazla mesai, 8 saatten ne kadar erken çıkarsa o kadar alacaktan düşer (mola yapılmış sayılır). Dakikalar sayılır (08:00–14:30 → −1,5; 08:00–16:30 → +0,5).
 - Fazla mesai bakiyesi (`calc`): her kayıt 1:1 alacak; **4 takvim ayı** (`EXP`, ay sonu kırpılır: 31 Eki → 28/29 Şub) içinde kullanılmazsa kalan ×1,5 ile 1:1,5'e geçer. E-OFF (7,5 sa) önce 1:1,5'ten, sonra 1:1'den, en eskiden düşer; karşılanmayan kısım 1:1 alanını **eksiye** indirir (`borc`, ekranda `b11 = p11 − borc`), yeni fazla mesai önce eksiyi kapatır (eksiye ×1,5 uygulanmaz).
 - Bakiye gösterimi her yerde işaretli: `sg()` (+/−/0) ve `sgc()` (yeşil/kırmızı/gri). Ayrı "Borç" kutusu yok; eksi, 1:1 alanında görünür. Toplam = `net`.
 - Çizelgeden otomatik: 7,5 saati aşan çalışma → fazla mesai; 7,5'in altındaki çalışma günü → aradaki fark "Eksik çalışma" olarak bakiyeden düşer; E-OFF hücresi → 7,5 sa düşer.

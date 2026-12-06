@@ -87,7 +87,7 @@ function normRaw(raw){const c=String(raw==null?'':raw).trim();if(!c)return '';
 function parseCell(raw){
   const c=normRaw(raw);
   const m=c.match(/^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/);
-  if(m){const s=+m[1]%24,e=+m[3]%24,span=((e-s+24)%24)||24,h=Math.max(0,span-0.5);return {type:'work',raw:c,a:m[1],b:m[3],short:m[1]+'–'+m[3],s,span,h,ot:Math.max(0,r2(h-DAY)),eks:Math.max(0,r2(DAY-h)),shift:s>=6&&s<12?'Sabah':s>=12&&s<20?'Akşam':'Gece'};}
+  if(m){const s=+m[1]%24,sm=s*60+(+m[2]),em=(+m[3]%24)*60+(+m[4]),span=r2((((em-sm+1440)%1440)||1440)/60),h=Math.max(0,span-0.5),A=m[2]==='00'?m[1]:m[1]+':'+m[2],B=m[4]==='00'?m[3]:m[3]+':'+m[4];return {type:'work',raw:c,a:A,b:B,short:A+'–'+B,s,span,h,ot:Math.max(0,r2(h-DAY)),eks:Math.max(0,r2(DAY-h)),shift:s>=6&&s<12?'Sabah':s>=12&&s<20?'Akşam':'Gece'};}
   const map={'H-OFF':['off','H-OFF','Haftalık izin · hafta tatili'],'E-OFF':['eoff','E-OFF','Fazla mesai izni · −7,5 sa'],'Y-İZİN':['yillik','Yİ','Yıllık izin · 1 gün düşer'],'RAPOR':['rapor','RAP','Raporlu · hiçbir izinden düşmez']};
   const k=map[c]||['empty','—','Boş'];
   return {type:k[0],raw:c,short:k[1],desc:k[2],h:0,ot:0};
