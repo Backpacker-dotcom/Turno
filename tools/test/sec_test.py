@@ -33,7 +33,7 @@ async def main():
         await S.get_by_text('Haftam',exact=True).first.click();await S.wait_for_timeout(400)
         await S.get_by_text('Yeni talep',exact=True).first.click();await S.wait_for_timeout(800)
         btns=await S.evaluate("Array.from(document.querySelectorAll('button')).map(b=>b.innerText.trim().split('\\n')[0]).filter(Boolean)");print('  sheet düğmeleri:',btns[-14:])
-        await S.get_by_text('Y-İZİN',exact=True).first.click();await S.get_by_text('Kaydet',exact=True).first.click();await S.wait_for_timeout(2500)
+        await S.get_by_text('Y-İZİN',exact=True).last.click();await S.get_by_text('Kaydet',exact=True).last.click();await S.wait_for_timeout(2500)
         out=D['portal'][pin].get('out',{});print('4 talep outbox:',list(out.get('reqs',{}).keys()),'· ekip verisinde henüz yok:',len(D['teams']['eskikod'].get('reqs',{}))==0)
         await M.evaluate("document.dispatchEvent(new Event('visibilitychange'))");await M.wait_for_timeout(6000)
         rq=D['teams']['eskikod'].get('reqs',{});r0=list(rq.values())[0] if rq else {}

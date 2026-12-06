@@ -105,6 +105,17 @@
 button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .1s}button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ol);outline-offset:2px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:500 15px var(--f)}textarea{min-height:88px;resize:vertical}::placeholder{color:var(--muted);opacity:.8}</style>
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url("c3f1c77c-77ff-467c-8c15-5948a27df939") format('woff2');unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url("9a53a382-b209-4abe-b521-3d2364744de0") format('woff2');unicode-range:U+0000-00FF,U+0131,U+2013,U+2019,U+2212,U+2248}
+@keyframes tIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes tPop{0%{opacity:0;transform:translateY(18px) scale(.9)}65%{opacity:1;transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes tGlow{0%,100%{box-shadow:0 0 12px 1px rgba(111,191,115,.45)}50%{box-shadow:0 0 22px 6px rgba(111,191,115,.75)}}
+@keyframes tRing{from{stroke-dasharray:0 163.4}}
+button{transition:transform .14s ease,filter .14s ease;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97);filter:brightness(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </helmet>
 <div style="position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);font-family:var(--f);color:var(--ink)">
 <sc-if value="{{ fatal }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;left:12px;right:12px;top:12px;z-index:9999;padding:14px;background:#ae1800;color:#ffffff;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="font:800 15px var(--f)">Bu ekran açılırken hata oluştu</span><span style="font:500 12px/1.4 var(--f);word-break:break-word">{{ fatalMsg }}</span><div style="display:flex;gap:8px"><button sc-camel-on-click="{{ fatalHome }}" style="flex:1;min-height:44px;border:0;background:#ffffff;color:#ae1800;font:800 14px var(--f);cursor:pointer;text-align:left;padding:0 12px">Ana ekrana dön</button><button sc-camel-on-click="{{ fatalReload }}" style="flex:1;min-height:44px;border:2px solid #ffffff;background:none;color:#ffffff;font:800 14px var(--f);cursor:pointer;text-align:left;padding:0 12px">Yeniden yükle</button></div></div></sc-if>
@@ -1002,9 +1013,12 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
 </sc-if>
 
 <sc-if value="{{ isPortal }}">
-<div style="flex:none;padding:14px 16px 10px;display:flex;flex-direction:column;gap:1px">
-  <span style="font:600 13px var(--f);color:var(--muted)">{{ pt.kicker }}</span>
-  <span style="font:800 24px/1.15 var(--f);letter-spacing:-0.015em">{{ pt.title }}</span>
+<div style="flex:none;padding:16px 16px 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center">
+  <span style="width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 28% 22%,#8a9a62,transparent 55%),radial-gradient(circle at 80% 85%,#c9683f,transparent 58%),#56663A;color:#F5EFE6;font:600 22px/1 'Fraunces',Georgia,serif;letter-spacing:.01em;box-shadow:0 10px 20px -12px rgba(60,70,30,.8)">{{ pt.ini }}</span>
+  <span style="display:flex;flex-direction:column;gap:1px;min-width:0">
+    <span style="font:500 14px var(--f);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pt.kicker }}</span>
+    <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font:800 27px/1.12 var(--f);letter-spacing:-0.02em;color:var(--ol);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pt.title }}</span><svg width="22" height="22" sc-camel-view-box="0 0 24 24" style="flex:none"><path d="M12 13v9" stroke="var(--ol)" stroke-width="1.8" stroke-linecap="round" fill="none"></path><path d="M12 19c-2.4 0-4-1.2-4.6-3 2.4-.4 4 .6 4.6 3zM12 17c2.2 0 3.7-1 4.4-2.6-2.2-.5-3.8.3-4.4 2.6z" fill="var(--ol)"></path><g fill="#E0A04A"><circle cx="12" cy="4.2" r="2.6"></circle><circle cx="16" cy="6.5" r="2.6"></circle><circle cx="16" cy="11" r="2.6"></circle><circle cx="12" cy="13.3" r="2.6"></circle><circle cx="8" cy="11" r="2.6"></circle><circle cx="8" cy="6.5" r="2.6"></circle></g><circle cx="12" cy="8.8" r="2.4" fill="#B4552F"></circle></svg></span>
+  </span>
 </div>
 <div style="flex:1;min-height:0;overflow-y:auto;padding:2px 16px 28px">
 <div style="display:flex;flex-direction:column;gap:14px">
@@ -1023,27 +1037,64 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
   <sc-if value="{{ pt.loading }}"><div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:22px 18px;font:500 14px var(--f);color:var(--muted)">Çizelge yükleniyor…</div></sc-if>
   <sc-if value="{{ pt.invalid }}"><div style="padding:16px 18px;border-radius:20px;background:var(--tc-soft);color:var(--tc-ink);font:500 14px/1.45 var(--f)">Bu bağlantı geçersiz ya da yenilenmiş. Yöneticinden yeni bağlantı iste.</div></sc-if>
   <sc-if value="{{ pt.ok }}">
+    <sc-if value="{{ pt.tHaftam }}">
+    <div style="position:relative;overflow:hidden;border-radius:28px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(120% 100% at 105% -5%,color-mix(in oklab,var(--ol) 30%,transparent),transparent 60%),radial-gradient(90% 90% at 42% 115%,color-mix(in oklab,var(--tc) 30%,transparent),transparent 62%),var(--card);box-shadow:0 26px 46px -28px rgba(60,48,20,.55),0 0 0 1px var(--line);animation:tIn .6s cubic-bezier(.2,.8,.2,1) both">
+      <svg sc-camel-view-box="0 0 200 200" sc-camel-preserve-aspect-ratio="none" style="position:absolute;right:-30px;bottom:-50px;width:240px;height:220px;opacity:.5;pointer-events:none"><path d="M0 200C30 120 90 150 120 90S180 40 200 0V200Z" fill="color-mix(in oklab,var(--ol) 22%,transparent)"></path><path d="M60 200C90 150 130 170 150 130S190 100 200 70V200Z" fill="color-mix(in oklab,var(--card) 55%,transparent)"></path></svg>
+      <span style="position:relative;font:500 16px var(--f);color:var(--ink)">{{ pt.hero.label }}</span>
+      <div style="position:relative;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap">
+        <span style="font:600 {{ pt.hero.size }}/1 'Fraunces',Georgia,serif;color:var(--ol-ink);letter-spacing:-0.02em;font-variant-numeric:lining-nums proportional-nums">{{ pt.hero.big }}</span>
+        <sc-if value="{{ pt.hero.isWork }}"><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <span style="display:flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:999px;background:color-mix(in oklab,var(--card) 78%,transparent);box-shadow:0 6px 14px -8px rgba(60,48,20,.45);font:600 15px var(--f);color:var(--ink)"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="var(--ol)"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"></path></svg>{{ pt.hero.loc }}</span>
+          <span style="font:500 15px var(--f);color:var(--ink);padding-left:2px">{{ pt.hero.sub }}</span>
+        </span></sc-if>
+      </div>
+      <sc-if value="{{ pt.hero.noWork }}"><span style="position:relative;font:500 14px/1.4 var(--f);color:var(--muted)">{{ pt.hero.sub }}</span></sc-if>
+      <div style="position:relative;height:1px;margin:8px 0 4px;background:color-mix(in oklab,var(--ink) 16%,transparent)"></div>
+      <span style="position:relative;font:italic 500 15px var(--f);color:var(--ink)">{{ pt.hero.tmr }}</span>
+    </div>
+    </sc-if>
     <sc-if value="{{ pt.showWeeks }}">
-    <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"><sc-for list="{{ pt.weeks }}" as="pw" hint-placeholder-count="4"><button sc-camel-on-click="{{ pw.go }}" style="flex:none;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:{{ pw.bg }};color:{{ pw.fg }};font:700 14px var(--f);cursor:pointer">{{ pw.label }}</button></sc-for></div>
+    <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px;margin:0 -2px -8px"><sc-for list="{{ pt.weeks }}" as="pw" hint-placeholder-count="4"><button sc-camel-on-click="{{ pw.go }}" style="flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:{{ pw.bg }};color:{{ pw.fg }};box-shadow:{{ pw.sh }};font:600 15px var(--f);cursor:pointer">{{ pw.label }}</button></sc-for></div>
     </sc-if>
     <sc-if value="{{ pt.tHaftam }}">
-    <div style="display:flex;flex-direction:column;gap:14px">
-    <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:12px 14px 10px"><span style="display:flex;flex-direction:column;gap:1px"><span style="font:800 16px var(--f)">{{ pt.wkLabel }}</span><span style="font:500 12px var(--f);color:var(--muted)">{{ pt.wkSum }}</span></span><sc-if value="{{ pt.unpub }}"><span style="padding:3px 10px;border-radius:999px;background:var(--sand);color:var(--sand-ink);font:700 12px var(--f)">Plan yayınlanmadı</span></sc-if></div>
-      <sc-for list="{{ pt.days }}" as="pd" hint-placeholder-count="7">
-        <button sc-camel-on-click="{{ pd.go }}" style="display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:{{ pd.rowBg }};color:var(--ink);text-align:left;cursor:{{ pd.cur }}">
-          <span style="display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:12px;background:{{ pd.dBg }};color:{{ pd.dFg }}"><span style="font:700 11px var(--f);text-transform:uppercase;letter-spacing:.04em">{{ pd.dnS }}</span><span style="font:800 18px/1 var(--f)">{{ pd.num }}</span></span>
-          <span style="display:flex;flex-direction:column;gap:4px;min-width:0">
-            <span style="font:700 15px/1.2 var(--f);color:{{ pd.nFg }}">{{ pd.dn }}</span>
-            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:500 12px var(--f);color:var(--muted)"><span>{{ pd.sub }}</span><sc-if value="{{ pd.hasReq }}"><span style="padding:2px 8px;border-radius:999px;background:{{ pd.rbg }};color:{{ pd.rfg }};font-weight:700">{{ pd.reqTxt }}</span></sc-if></span>
-          </span>
-          <span style="padding:5px 10px;border-radius:10px;background:{{ pd.vbg }};color:{{ pd.vfg }};font:800 14px var(--f);font-variant-numeric:tabular-nums">{{ pd.val }}</span>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;animation:tIn .5s .06s cubic-bezier(.2,.8,.2,1) both">
+          <span style="display:flex;flex-direction:column;gap:2px"><span style="font:800 24px/1.1 var(--f);letter-spacing:-0.015em">{{ pt.wkTitle }}</span><span style="font:500 14px var(--f);color:var(--muted)">{{ pt.wkSum }}</span></span>
+          <sc-if value="{{ pt.unpub }}"><span style="padding:4px 10px;border-radius:999px;background:var(--sand);color:var(--sand-ink);font:700 12px var(--f);white-space:nowrap">Plan yayınlanmadı</span></sc-if>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+          <sc-for list="{{ pt.days }}" as="pd" hint-placeholder-count="7">
+            <button sc-camel-on-click="{{ pd.go }}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:114px;padding:13px 0 13px;border:0;border-radius:999px;background:{{ pd.pBg }};color:{{ pd.pFg }};box-shadow:{{ pd.pSh }};cursor:{{ pd.cur }};animation:tPop .5s {{ pd.pDelay }} cubic-bezier(.2,.9,.3,1.15) both">
+              <span style="position:absolute;inset:0;border-radius:999px;pointer-events:none;animation:{{ pd.pGlow }}"></span>
+              <span style="position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:99px;background:{{ pd.pDot }}"></span>
+              <span style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="font:600 12px/1 var(--f);opacity:.92">{{ pd.pDn }}</span><span style="font:800 23px/1 var(--f)">{{ pd.num }}</span></span>
+              <span style="display:flex;flex-direction:column;align-items:center;font:800 11px/1.15 var(--f);font-variant-numeric:tabular-nums;letter-spacing:-0.01em"><span>{{ pd.pT1 }}</span><span>{{ pd.pT2 }}</span><span style="font-size:9px;opacity:.85">{{ pd.pLoc }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font:500 12.5px/1.4 var(--f);color:var(--muted)">Gelecek bir güne dokunarak izin ya da saat talebi gönderebilirsin.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <button sc-camel-on-click="{{ pt.nav.bakiye.go }}" style="display:flex;flex-direction:column;gap:10px;padding:16px 14px;border:0;border-radius:24px;background:var(--card);box-shadow:0 18px 32px -24px rgba(50,40,15,.5),0 0 0 1px var(--line);color:var(--ink);text-align:left;cursor:pointer;animation:tIn .55s .28s cubic-bezier(.2,.8,.2,1) both">
+          <span style="font:500 15px var(--f)">Yıllık izin</span>
+          <span style="display:flex;align-items:center;gap:10px"><svg width="54" height="54" sc-camel-view-box="0 0 64 64" style="flex:none"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--chip2)" stroke-width="7"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="{{ pt.yl.ringC }}" stroke-width="7" stroke-linecap="round" transform="rotate(-90 32 32)" style="stroke-dasharray:{{ pt.yl.dash }};animation:tRing 1.1s .35s cubic-bezier(.2,.8,.2,1) both"></circle></svg>
+            <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="color:{{ pt.yl.c }};white-space:nowrap"><span style="font:800 28px/1 var(--f);letter-spacing:-0.02em">{{ pt.yl.v }}</span><span style="font:700 17px/1 var(--f)"> gün</span></span><span style="font:500 13px/1.25 var(--f);color:var(--muted)">{{ pt.yl.txt }}</span></span></span>
         </button>
-      </sc-for>
+        <button sc-camel-on-click="{{ pt.nav.bakiye.go }}" style="display:flex;flex-direction:column;gap:10px;padding:16px 14px;border:0;border-radius:24px;background:{{ pt.fm.bg }};box-shadow:0 18px 32px -24px rgba(50,40,15,.5),0 0 0 1px var(--line);color:var(--ink);text-align:left;cursor:pointer;animation:tIn .55s .34s cubic-bezier(.2,.8,.2,1) both">
+          <span style="font:500 15px var(--f)">Fazla mesai izni</span>
+          <span style="display:flex;flex-direction:column;gap:4px"><span style="color:{{ pt.fm.c }};white-space:nowrap"><span style="font:800 30px/1 var(--f);letter-spacing:-0.02em">{{ pt.fm.v }}</span><span style="font:700 18px/1 var(--f)"> sa</span></span><span style="font:500 13px/1.25 var(--f);color:var(--ink)">{{ pt.fm.txt }}</span></span>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;animation:tIn .55s .4s cubic-bezier(.2,.8,.2,1) both">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:800 22px/1.1 var(--f);letter-spacing:-0.015em">Taleplerim</span><sc-if value="{{ pt.moreReqs }}"><button sc-camel-on-click="{{ pt.goReqs }}" style="border:0;background:none;padding:4px 0;font:600 13px var(--f);color:var(--ol-ink);cursor:pointer">Tümü</button></sc-if></div>
+        <sc-for list="{{ pt.reqs3 }}" as="q" hint-placeholder-count="1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line)"><span style="font:600 15px var(--f);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ q.short }}</span><span style="flex:none;padding:4px 12px;border-radius:999px;background:{{ q.pb }};color:{{ q.pf }};font:700 13px var(--f)">{{ q.status }}</span></div>
+        </sc-for>
+        <sc-if value="{{ pt.noReqs }}"><div style="padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line);font:500 14px var(--f);color:var(--muted)">Bekleyen talebin yok.</div></sc-if>
+        <button sc-camel-on-click="{{ pt.newReq }}" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;margin-top:2px;border:0;border-radius:999px;background:linear-gradient(180deg,#667747,#4b5a31);color:#fff;box-shadow:0 16px 26px -16px rgba(60,70,30,.9);font:700 18px var(--f);cursor:pointer"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>Yeni talep</button>
+      </div>
     </div>
-    </div>
-    <span style="font:500 13px/1.45 var(--f);color:var(--muted);text-wrap:pretty">Gelecek bir güne dokunarak izin ya da çalışma saati talebi gönder. Başkasının izniyle çakışırsan talep ekranında uyarı görürsün.</span>
-    <button sc-camel-on-click="{{ pt.newReq }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:16px;background:var(--ol);color:var(--on-ol);font:700 15px var(--f);cursor:pointer"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Yeni talep</button>
     </sc-if>
     <sc-if value="{{ pt.tCiz }}">
       <sc-if value="{{ pt.cizHidden }}"><div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:22px 18px;font:500 14px/1.45 var(--f);color:var(--muted)">Bu haftanın planı henüz yayınlanmadı.</div></sc-if>
@@ -1295,11 +1346,11 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
 </div>
 </div>
 <sc-if value="{{ pt.ok }}">
-<div style="flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px 10px;background:var(--card);box-shadow:0 -1px 0 var(--line)">
-  <button sc-camel-on-click="{{ pt.nav.haftam.go }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;font:700 12px var(--f);cursor:pointer;color:{{ pt.nav.haftam.c }}"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.haftam.b }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></span>Haftam</button>
-  <button sc-camel-on-click="{{ pt.nav.ciz.go }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;font:700 12px var(--f);cursor:pointer;color:{{ pt.nav.ciz.c }}"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.ciz.b }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg></span>Çizelge</button>
-  <button sc-camel-on-click="{{ pt.nav.talep.go }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;font:700 12px var(--f);cursor:pointer;color:{{ pt.nav.talep.c }}"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.talep.b }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></span>Talepler</button>
-  <button sc-camel-on-click="{{ pt.nav.bakiye.go }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;font:700 12px var(--f);cursor:pointer;color:{{ pt.nav.bakiye.c }}"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.bakiye.b }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Bakiyem</button>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 14px calc(12px + env(safe-area-inset-bottom));padding:8px 6px 6px;border-radius:30px;background:var(--card);box-shadow:0 18px 36px -18px rgba(50,40,15,.6),0 0 0 1px var(--line)">
+  <button sc-camel-on-click="{{ pt.nav.haftam.go }}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border:0;background:none;font:600 12.5px var(--f);cursor:pointer;color:{{ pt.nav.haftam.c }}"><span style="width:54px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.haftam.b }}"><svg width="23" height="23" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg></span>Haftam<span style="width:5px;height:5px;border-radius:99px;background:{{ pt.nav.haftam.d }}"></span></button>
+  <button sc-camel-on-click="{{ pt.nav.ciz.go }}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border:0;background:none;font:600 12.5px var(--f);cursor:pointer;color:{{ pt.nav.ciz.c }}"><span style="width:54px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.ciz.b }}"><svg width="23" height="23" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg></span>Çizelge<span style="width:5px;height:5px;border-radius:99px;background:{{ pt.nav.ciz.d }}"></span></button>
+  <button sc-camel-on-click="{{ pt.nav.talep.go }}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border:0;background:none;font:600 12.5px var(--f);cursor:pointer;color:{{ pt.nav.talep.c }}"><span style="width:54px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.talep.b }}"><svg width="23" height="23" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.8.9.8-2.9a2 2 0 0 1 .5-.9z"></path></svg></span>Talepler<span style="width:5px;height:5px;border-radius:99px;background:{{ pt.nav.talep.d }}"></span></button>
+  <button sc-camel-on-click="{{ pt.nav.bakiye.go }}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border:0;background:none;font:600 12.5px var(--f);cursor:pointer;color:{{ pt.nav.bakiye.c }}"><span style="width:54px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ pt.nav.bakiye.b }}"><svg width="23" height="23" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span>Bakiyem<span style="width:5px;height:5px;border-radius:99px;background:{{ pt.nav.bakiye.d }}"></span></button>
 </div>
 </sc-if>
 </sc-if>

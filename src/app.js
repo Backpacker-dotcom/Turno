@@ -906,11 +906,11 @@ class Component extends DCLogic {
     const PP=this.portal,pt={ok:false,loading:false,invalid:false,weeks:[],days:[],reqs:[],noReqs:true,exit:()=>this.portalExit(),newReq:()=>this.openReqDay(addD(TODAY,1)),
       sync:{connecting:'Bağlanıyor…',ok:'Güncel',pending:'Gönderiliyor…',offline:'Çevrimdışı · bağlanınca gönderilir',retry:'Yeniden bağlanıyor…',error:'Bağlantı hatası'}[st.sync]||''};
     if(PP){const me=db.staff[PP.s];pt.loading=!me&&!st.pLoaded;pt.invalid=!pt.loading&&(!me||(!PP.preview&&me.pin!==PP.c)||me.status==='left');pt.ok=!pt.loading&&!pt.invalid;
-      pt.kicker=me?me.role+' · '+LOC[me.home].n:'Personel portalı';pt.title=me?'Merhaba, '+me.name.split(' ')[0]:'Turno';
+      pt.kicker=me?me.role+' · '+LOC[me.home].n:'Personel portalı';pt.title=me?'Merhaba, '+me.name.split(' ')[0]:'Turno';pt.ini=me?AV(me.name).ini:'T';
       if(pt.ok){const pw=st.wk;const ptab=st.pTab||'haftam';
-        pt.nav={};['haftam','ciz','talep','bakiye'].forEach(k=>{pt.nav[k]={c:ptab===k?'var(--ol-ink)':'var(--muted)',b:ptab===k?'var(--ol-soft)':'transparent',go:()=>this.setState({pTab:k,sheet:null})};});
+        pt.nav={};['haftam','ciz','talep','bakiye'].forEach(k=>{pt.nav[k]={d:ptab===k?'var(--ol)':'transparent',c:ptab===k?'var(--ol-ink)':'var(--muted)',b:ptab===k?'var(--ol-soft)':'transparent',go:()=>this.setState({pTab:k,sheet:null})};});
         pt.tHaftam=ptab==='haftam';pt.tCiz=ptab==='ciz';pt.tTalep=ptab==='talep';pt.tBakiye=ptab==='bakiye';pt.showWeeks=ptab!=='bakiye';
-        pt.weeks=[[CUR,'Bu hafta'],[NXT,'Gelecek hafta'],[addD(CUR,14),'2 hafta sonra'],[addD(CUR,21),'3 hafta sonra']].map(([w,l])=>Object.assign({label:l,go:()=>this.setState({wk:w})},seg(pw===w)));
+        pt.weeks=[[CUR,'Bu hafta'],[NXT,'Gelecek hafta'],[addD(CUR,14),'2 hafta sonra'],[addD(CUR,21),'3 hafta sonra']].map(([w,l])=>({label:l,go:()=>this.setState({wk:w}),bg:pw===w?'var(--ol)':'transparent',fg:pw===w?'var(--on-ol)':'var(--ink)',sh:pw===w?'0 6px 10px -7px rgba(60,70,30,.8)':'inset 0 0 0 1.5px var(--line)'}));
         const v=VW(pw),vis=v.kind==='import'||(v.kind==='plan'&&v.pub),cs=v.cells[me.id]||[];
         pt.wkLabel=wkLabel(pw);pt.unpub=!vis;
         const wcs=vis?cs.filter(c=>c&&c.type==='work'):[];pt.wkSum=vis?(wcs.length?wcs.length+' gün çalışma · '+sa(sum(wcs,c=>c.h)):'Bu hafta vardiya yok'):'Yönetici planı yayınlayınca vardiyaların burada görünür';
@@ -921,6 +921,22 @@ class Component extends DCLogic {
             vbg:k?k.bg:on?'var(--chip2)':'var(--chip)',vfg:k?k.fg:'var(--ink)',hasReq:!!my,
             reqTxt:my?(pend?'Talebin: ':red?'Reddedildi: ':'Onaylandı: ')+reqShort(my):'',rbg:pend?'var(--tc)':red?'var(--chip)':'var(--ol-soft)',rfg:pend?'var(--on-tc)':red?'var(--muted)':'var(--ol-ink)',
             past:d<=TODAY,go:()=>{if(d>TODAY)this.openReqDay(d);}};});
+        {/* yeni ana ekran: bugünkü vardiya, hafta şeridi, bakiye kutuları */
+          const PILL={day:['linear-gradient(180deg,#667747,#4b5a31)','#fff'],eve:['linear-gradient(180deg,#c0764d,#c8542b)','#fff'],night:['linear-gradient(180deg,#4d546a,#2e3344)','#fff'],off:['var(--chip2)','var(--muted)'],yillik:['linear-gradient(180deg,#e2683f,#c4471f)','#fff'],eoff:['var(--sand)','var(--sand-ink)'],rapor:['var(--ol-soft)','var(--ol-ink)'],none:['transparent','var(--muted)']},PTX={off:'H-OFF',yillik:'Y-İZİN',eoff:'E-OFF',rapor:'RAPOR'};
+          const real=c=>c&&c.type!=='empty'&&c.type!=='pre'?c:null,isVis=v0=>v0.kind==='import'||(v0.kind==='plan'&&v0.pub);
+          pt.days.forEach((x,i)=>{const dd=wkDates(pw)[i],c=real(vis?cs[i]:null),k=!c?'none':c.type==='work'?(c.shift==='Akşam'?'eve':c.shift==='Gece'?'night':'day'):(PILL[c.type]?c.type:'off'),td=dd===TODAY,P=PILL[k],long=!!c&&c.type==='work'&&c.short.length>5;
+            Object.assign(x,{pDn:DN[i],pBg:td?'var(--card)':P[0],pFg:td?'var(--ink)':P[1],pT1:!c?'—':c.type==='work'?(long?c.a+'–':c.short):(PTX[c.type]||c.short),pT2:long?c.b:'',pLoc:c&&c.type==='work'&&offHome(c,me.home)?ab(c.loc):'',
+              pSh:td?'0 0 0 2.5px #6fbf73,0 10px 20px -12px rgba(40,30,10,.5)':k==='none'?'inset 0 0 0 1.5px var(--line)':k==='off'||k==='eoff'||k==='rapor'?'none':'0 10px 18px -12px rgba(40,30,10,.65)',pGlow:td?'tGlow 2.8s ease-in-out infinite':'none',pDelay:(0.1+i*0.045).toFixed(3)+'s',
+              pDot:!x.hasReq?'transparent':x.reqTxt.indexOf('Talebin')===0?'#F2B84B':x.reqTxt.indexOf('Onay')===0?'#6fbf73':'var(--muted)'});});
+          const tv=VW(CUR),h0=real(isVis(tv)?(tv.cells[me.id]||[])[dow(TODAY)]:null),tm=addD(TODAY,1),mv=VW(wkStart(tm)),h1=real(isVis(mv)?(mv.cells[me.id]||[])[dow(tm)]:null),isW=!!h0&&h0.type==='work';
+          const OFFT={off:'Hafta tatili',eoff:'Mesai izni',yillik:'Yıllık izin',rapor:'Raporlu'},OFFS={off:'İyi dinlenmeler',eoff:'Fazla mesai iznindesin · iyi dinlenmeler',yillik:'İyi tatiller',rapor:'Geçmiş olsun'};
+          pt.hero={label:isW?'Bugünkü vardiyan':'Bugün',big:isW?h0.short:h0?(OFFT[h0.type]||h0.short):isVis(tv)?'Vardiya yok':'Plan bekleniyor',size:isW?(h0.short.length>5?'46px':'68px'):'38px',isWork:isW,noWork:!isW,loc:isW?(h0.loc2?locLbl(h0):LOC[h0.loc].n):'',
+            sub:isW?sa(h0.h)+' · '+h0.shift+(h0.ot>0?' · +'+sa(h0.ot)+' mesai':''):h0?(OFFS[h0.type]||''):isVis(tv)?'Bugün için vardiya atanmadı':'Yönetici planı yayınlayınca burada görünür',
+            tmr:'Yarın · '+(h1?(h1.type==='work'?h1.short+(offHome(h1,me.home)?' · '+locLbl(h1):''):(OFFT[h1.type]||h1.short)):isVis(mv)?'vardiya yok':'plan bekleniyor')};
+          pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
+          const cM=C[me.id],yE=entY(me,Math.max(1,cM.years)),fr=Math.max(0,Math.min(1,cM.left/yE));
+          pt.yl={v:(cM.left<0?'−':'')+Math.abs(cM.left),c:cM.left<0?'var(--tc)':'var(--ink)',txt:cM.left>0?'kullanılabilir':cM.left<0?'fazla kullanıldı':'kalan izin yok',dash:(fr*163.4).toFixed(1)+' 163.4',ringC:cM.left<0?'var(--tc)':'var(--ol)'};
+          pt.fm={v:(cM.net>0.004?'+':cM.net<-0.004?'−':'')+nf(Math.abs(cM.net)),c:sgc(cM.net),txt:cM.net>0.004?'≈ '+gn(cM.net/DAY)+' alacak':cM.net<-0.004?'≈ '+gn(cM.net/DAY)+' borç':'alacak / borç yok',bg:cM.net>0.004?'linear-gradient(140deg,var(--card) 25%,var(--ol-soft))':cM.net<-0.004?'linear-gradient(140deg,var(--card) 25%,var(--tc-soft))':'var(--card)'};}
         const sn=o=>{const p=o.name.split(' ');return p[0]+(p.length>1?' '+p[p.length-1][0]+'.':'');};
         const others=d=>reqs.filter(r=>r.who&&r.who!==me.id&&r.kind!=='not'&&r.status!=='red'&&d>=r.from&&d<=r.to&&db.staff[r.who]).sort((a,b)=>(a.status==='onay'?0:1)-(b.status==='onay'?0:1));
         pt.isMine=st.pView==='ben';pt.isEkip=st.pView!=='ben';
@@ -929,8 +945,8 @@ class Component extends DCLogic {
         pt.team=wkDates(pw).map((d,i)=>{const o=others(d),td=d===TODAY;return {dn:DNL[i]+' · '+fs(d),cnt:o.length?o.length+' talep':'Talep yok',dBg:td?'var(--tc)':'var(--chip)',dFg:td?'var(--on-tc)':'var(--ink)',dnS:DN[i],num:+d.slice(8),has:o.length>0,
           rows:o.map(r=>{const s2=db.staff[r.who],ok=r.status==='onay';return {name:sn(s2),sub:s2.role+' · '+LOC[s2.home].s,val:reqShort(r),st:ok?'Onaylı':'Bekliyor',sbg:ok?'var(--ol-soft)':'var(--tc)',sfg:ok?'var(--ol-ink)':'var(--on-tc)'};})};});
         const mine=reqs.filter(r=>r.who===me.id&&r.to>=addD(TODAY,-14)).sort((a,b)=>a.from<b.from?1:-1);
-        pt.reqs=mine.map(r=>{const it=reqItem(r),pend=r.status==='bekliyor';return {line:it.line,kind:it.kindTag,status:it.statusTag||'Not',pend,sbg:pend?'var(--tc)':r.status==='red'?'var(--chip)':'var(--ol-soft)',sfg:pend?'var(--on-tc)':r.status==='red'?'var(--muted)':'var(--ol-ink)',text:r.text,hasText:!!r.text,del:()=>this.delReq(r.id)};});
-        pt.noReqs=!mine.length;}}
+        pt.reqs=mine.map(r=>{const it=reqItem(r),pend=r.status==='bekliyor';const rg=r.from===r.to?fs(r.from):r.from.slice(0,7)===r.to.slice(0,7)?(+r.from.slice(8))+'–'+fs(r.to):fs(r.from)+' – '+fs(r.to);return {short:(r.kind==='not'?'Not':reqShort(r))+' · '+rg,line:it.line,kind:it.kindTag,status:it.statusTag||'Not',pend,sbg:pend?'var(--tc)':r.status==='red'?'var(--chip)':'var(--ol-soft)',sfg:pend?'var(--on-tc)':r.status==='red'?'var(--muted)':'var(--ol-ink)',text:r.text,hasText:!!r.text,del:()=>this.delReq(r.id)};});
+        pt.noReqs=!mine.length;pt.reqs3=pt.reqs.slice(0,3).map(r=>Object.assign({},r,{pb:r.pend?'light-dark(#F8E6C2,#4a3a18)':r.sbg,pf:r.pend?'light-dark(#8a5a00,#f2c66d)':r.sfg}));pt.moreReqs=pt.reqs.length>3;pt.goReqs=()=>this.setState({pTab:'talep',pView:'ben',sheet:null});}}
     const lk={has:!!(cur&&cur.pin),tag:cur&&cur.pin?'Aktif':'Yok',bg:cur&&cur.pin?'var(--ol-soft)':'var(--chip)',fg:cur&&cur.pin?'var(--ol-ink)':'var(--muted)',
       info:cfg.on?'Personel bu bağlantıyla kendi vardiyasını görür, izin ve çalışma saati talebi gönderir. Talepler siz onaylayana kadar çizelgede kırmızı görünür.':'Bağlantı oluşturmak için önce Daha fazla › Ayarlar › Ekip bulutu bağlantısını kurun.',
       shareLabel:cur&&cur.pin?'Bağlantıyı paylaş':'Bağlantı oluştur',share:()=>cur&&this.staffLink(cur.id),renew:()=>cur&&this.staffLink(cur.id,true)};

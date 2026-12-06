@@ -78,6 +78,17 @@ Personel detayı ve portal "Bakiyem": üstte **Genel durum** özeti (`d.ov*`: to
 
 Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` gün/hafta, `loc` filtresi), `talep`, `personel` (+ `staffId` detay), `more` → `rapor` (haftalık/aylık PDF, WhatsApp), `import` (Excel .xlsx, `parseGrid`), `ayar` (bulut, bildirimler, yetkiler, e-posta). Alt sayfalar `sheet`, bildirim `flash()`.
 
+## Tasarım dili (Aralık 2026, personel ana ekranıyla başladı)
+
+Kullanıcının isteği: uygulamalar mağaza uygulaması kadar canlı ve güzel olsun; düz "yönetim paneli" görünümü istemiyor. Referans: Gemini ile üretilen personel ana ekranı görseli.
+
+- Renkler aynı (zeytin `--ol`, kiremit `--tc`, krem zemin). Büyük rakam ve baş harfler **Fraunces 600** (`'Fraunces',Georgia,serif`), gerisi Figtree.
+- Bir ekranda tek kahraman öğe (personelde "Bugünkü vardiyan" kartı: yumuşak renk lekeleri, dalga, derin gölge). Köşeler 24–28 px, hap biçimli düğme ve çipler, yüzen alt gezinme.
+- Hafta şeridi: 7 kapsül; Sabah zeytin, Akşam kiremit, Gece lacivert, H-OFF gri, Y-İZİN canlı kiremit, bugün beyaz + yeşil parlayan çerçeve.
+- Hareket: girişte `tIn`/`tPop` (kademeli gecikme), halka `tRing`, bugün `tGlow`, tüm düğmelerde basınca küçülme. `prefers-reduced-motion` ile kapanır. Animasyonlar satır içi `animation:` ile verilir.
+- Yeni varlık (yazı tipi) eklemek: dosyayı `src/assets/`'e koy, `src/bundle.json`'a uuid ile ekle; `build.py` pakete alır, şablonda uuid ile anılır.
+- Henüz eski görünümde: yönetici ekranları, portalın Çizelge / Talepler / Bakiyem sekmeleri. Aynı dile taşınacak.
+
 ## Geçmiş ve raporlar
 
 - Çizelge haftaya göre kadro kullanır (`wstaff`): o hafta çalışmış, sonradan ayrılmış personel de görünür. Nav altında `wkHead` (kaç kişi çalıştı, lokasyona göre) ve "Tarihe git" (`onWkJump`).

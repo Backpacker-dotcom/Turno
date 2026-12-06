@@ -22,7 +22,10 @@ if tpl != old_tpl:
 # 2) varlıklar
 a, b = span('__bundler/manifest'); man = json.loads(s[a:b]); changed = False
 for u, info in json.load(open(S('bundle.json')))['assets'].items():
-    raw = open(S(info['file']), 'rb').read(); e = man[u]
+    raw = open(S(info['file']), 'rb').read()
+    if u not in man:  # yeni varlık (ör. eklenen yazı tipi)
+        man[u] = {'mime': info['mime'], 'compressed': bool(info.get('compressed')), 'data': base64.b64encode(gzip.compress(raw, mtime=0) if info.get('compressed') else raw).decode()}; changed = True; continue
+    e = man[u]
     cur = base64.b64decode(e['data']); cur = gzip.decompress(cur) if e.get('compressed') else cur
     if raw != cur:
         e['data'] = base64.b64encode(gzip.compress(raw, mtime=0) if e.get('compressed') else raw).decode(); changed = True
