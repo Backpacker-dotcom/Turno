@@ -28,7 +28,7 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 ## Yayın ve güncelleme nasıl işler
 
 - **Web / personel portalı:** GitHub Pages → `https://backpacker-dotcom.github.io/Turno/`.
-- **Android APK:** `com.backpacker.turno`, minSdk 24. WebView, `index.html`'i `https://turno.local/index.html` sanal adresinden assets'ten açar; açılışta (ve en az 60 sn arayla) `raw.githubusercontent.com/Backpacker-dotcom/Turno/main/index.html` indirip saklar → **index.html push'u = herkese güncelleme**, değişiklik ikinci açılışta görünür. Yeniden kurulum gerekmez.
+- **Android APK:** `com.backpacker.turno`, minSdk 24. WebView, `index.html`'i `https://turno.local/index.html` sanal adresinden assets'ten açar; açılışta (ve en az 60 sn arayla) `raw.githubusercontent.com/Backpacker-dotcom/Turno/main/index.html` indirir; içerik değiştiyse saklar ve **WebView'i hemen yeniden yükler** → **index.html push'u = herkese güncelleme**. Yayından sonraki ilk açılışta önce saklı eski kopya bir-iki saniye görünür, sonra yenisi gelir (kullanıcı bunu "düzelmemiş" sanabilir; ikinci açılışı iste). Yeniden kurulum gerekmez. Android 12+ açılışta uygulama simgesini kısa süre kendisi gösterir; WebView zemini açılış görseliyle aynı zeytin (`0xFF2F3519`).
 - Yeni APK yalnızca `android.yml` değişince ya da Actions'tan elle çalıştırınca derlenir → Releases `v1.0.<run>`, `Turno.apk`.
 - Native köprü (`window.Android`): `setReminders(json)`, `shareText`, `sharePdf`, `exportText`, `notificationsAllowed`, `requestNotifications`. JS tarafı geri çağrıları: `turnoBack`, `onNativeToast`, `onNativeNotif`, `onNativeExport`.
 
