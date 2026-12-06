@@ -28,6 +28,13 @@ for u, info in json.load(open(S('bundle.json')))['assets'].items():
         e['data'] = base64.b64encode(gzip.compress(raw, mtime=0) if e.get('compressed') else raw).decode(); changed = True
 if changed:
     s = s[:a] + json.dumps(man, separators=(',', ':')) + s[b:]
+# 3) dış sayfa başlığı ve bağlantı önizlemesi (WhatsApp vb.)
+HEAD = ('<title>Turno</title>\n  <meta name="description" content="Vardiya, izin ve talepler">\n'
+        '  <meta property="og:title" content="Turno">\n  <meta property="og:description" content="Vardiya, izin ve talepler">\n'
+        '  <meta property="og:image" content="https://backpacker-dotcom.github.io/Turno/icons/icon-512.png">\n'
+        '  <meta name="theme-color" content="#F5EFE6">\n  <link rel="icon" type="image/png" href="icons/icon-192.png">\n'
+        '  <link rel="apple-touch-icon" href="icons/icon-180.png">')
+s = s.replace('<title>Bundled Page</title>', HEAD, 1)
 open(P, 'w', encoding='utf-8').write(s)
 # doğrulama
 a, b = span('__bundler/template'); assert json.loads(s[a:b]) == tpl, 'şablon doğrulanamadı'

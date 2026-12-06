@@ -33,6 +33,15 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 - Yeni APK yalnızca `android.yml` değişince ya da Actions'tan elle çalıştırınca derlenir → Releases `v1.0.<run>`, `Turno.apk`.
 - Native köprü (`window.Android`): `setReminders(json)`, `shareText`, `sharePdf`, `exportText`, `notificationsAllowed`, `requestNotifications`. JS tarafı geri çağrıları: `turnoBack`, `onNativeToast`, `onNativeNotif`, `onNativeExport`.
 
+## Ana ekrana ekleme (PWA)
+
+- Kökte `manifest.webmanifest`, `sw.js`, `icons/` (GitHub Pages bunları `/Turno/` altında sunar). Etiketler `setupPwa()` ile çalışırken eklenir (paketleyici dış `<head>`'i değiştirdiği için statik etiket kalıcı olmaz); APK içinde (`NA()` varken) çalışmaz.
+- Android: manifest + servis çalışanı; `start_url` `./` — bağlantı `localStorage`'dan (`turno.portal.v1`) bulunur, tarayıcıyla depo ortaktır. iOS: manifest **verilmez** (ana ekran uygulamasının deposu ayrı; Safari o anki adresi `#p=…` ile saklar), yalnızca `apple-*` etiketleri.
+- `sw.js`: yalnızca kendi kaynağımız, önce ağ, ağ yoksa son kopya (çevrimdışı açılış). Firebase isteklerine dokunmaz.
+- Portalda ve yetkili ana ekranında kapatılabilir "ana ekrana ekle" kartı (`a2hs`, `turno.a2hs.v1`); Chrome'da `beforeinstallprompt` ile tek dokunuş.
+- `tools/build.py` dış sayfanın başlığını ve `og:` etiketlerini (WhatsApp önizlemesi) yazar.
+- Simge: zeytin zemin, krem T, kiremit nokta (`icons/`); APK simgesi (`android.yml`, `ic_launcher`) hâlâ eski renklerde.
+
 ## Veri ve bulut
 
 - Yerel: `localStorage` → `turno.db.v1` (veri), `turno.cfg.v1` (ayar), `turno.pend.v1` (gönderilmemiş değişiklikler); portal için `turno.portal.v1`, `turno.pdb.v1`.

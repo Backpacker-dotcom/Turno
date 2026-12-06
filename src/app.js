@@ -306,6 +306,8 @@ const PERMS=[['req','Personel taleplerini onaylama / reddetme'],['plan','Vardiya
 const OWNER_MAIL='ufuk.gulen@ortunc.com';
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');};
 const mkPin=()=>rnd(24);
+const IOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const STANDALONE=()=>{try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}};
 const isV2=P=>!!(P&&P.p&&!P.t);/* güvenli personel bağlantısı: ekip kodu yok */
 const RULES='{\n  "rules": {\n    "teams": { "$team": { ".read": true, ".write": true } },\n    "pub": { "$k": { ".read": "$k.length >= 20", ".write": "$k.length >= 20" } },\n    "portal": { "$t": { ".read": "$t.length >= 10", ".write": "$t.length >= 10" } }\n  }\n}';
 const cBase=c=>c.url.replace(/\/+$/,'')+'/teams/'+encodeURIComponent(c.team);
@@ -330,7 +332,20 @@ class Component extends DCLogic {
       rqf:'all',wk:CUR,day:dow(TODAY),forcePlan:{},rp:{who:'all',per:'hafta',kind:'vardiya'},tab:'pano',step:0,parsed:null,parseErr:'',parsingFile:'',done:null,
       loc:'all',view:'gun',staffId:null,q:'',sheet:null,form:{},toast:'',pLoaded:false,pWk:CUR,pView:'ekip',pTab:'haftam'};
   }
+  setupPwa(){try{document.title='Turno';if(NA()||!/^https?:$/.test(location.protocol))return;
+      const h=document.head,add=(tag,at)=>{const e=document.createElement(tag);Object.keys(at).forEach(k=>e.setAttribute(k,at[k]));h.appendChild(e);},base=location.origin+location.pathname.replace(/[^/]*$/,'');
+      add('meta',{name:'theme-color',content:'#F5EFE6',media:'(prefers-color-scheme: light)'});add('meta',{name:'theme-color',content:'#1A1918',media:'(prefers-color-scheme: dark)'});
+      add('link',{rel:'icon',type:'image/png',href:base+'icons/icon-192.png'});add('link',{rel:'apple-touch-icon',href:base+'icons/icon-180.png'});
+      add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'Turno'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
+      /* iOS ana ekran uygulamasının deposu ayrıdır: bildirim dosyası (start_url) verilmez, böylece bağlantı (#p=…) aynen saklanır. */
+      if(!IOS){add('link',{rel:'manifest',href:base+'manifest.webmanifest'});if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(()=>{});}
+      window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.bip=e;this.forceUpdate();});
+      window.addEventListener('appinstalled',()=>{this.bip=null;try{localStorage.setItem('turno.a2hs.v1','1');}catch(e){}this.forceUpdate();});
+    }catch(e){}}
+  a2hsGo(){const b=this.bip;if(!b)return;try{b.prompt();const done=()=>{this.bip=null;this.forceUpdate();};if(b.userChoice&&b.userChoice.then)b.userChoice.then(done,done);else done();}catch(e){}}
+  a2hsClose(){try{localStorage.setItem('turno.a2hs.v1','1');}catch(e){}this.forceUpdate();}
   componentDidMount(){
+    this.setupPwa();
     window.turnoBack=()=>this.back();
     window.onNativeToast=t=>this.flash(t);
     window.onNativeNotif=()=>{this.forceUpdate();this.queueRem();};
@@ -1244,6 +1259,8 @@ class Component extends DCLogic {
         info:cfg.on?'Ekip “'+cfg.team+'” · son eşitleme '+(st.lastSync?fdt(st.lastSync):'—')+(pn?' · '+pn+' değişiklik sırada':'')+(st.syncErr&&bad?' · '+st.syncErr:''):'Bağlanınca ekipteki tüm telefonlar aynı veriyi görür ve değişiklikler anında herkese gider. İlk bağlanan cihaz kendi verisini buluta yükler; sonrakiler buluttan indirir.',
         connectLabel:cfg.on?'Yeniden bağlan':'Bağlan',err:!cfg.on&&st.syncErr?st.syncErr:''},
       cloudConnect:()=>this.cloudConnect(),cloudOff:()=>this.cloudOff(),cloudShare:()=>this.shareCode(),
+      a2hs:(()=>{const on=!!PP&&!PP.preview&&!NA()&&!STANDALONE()&&!loadJ('turno.a2hs.v1',null)&&(MG?st.tab==='pano':pt.ok&&pt.tHaftam);const can=!!this.bip;
+        return {show:on,can,noCan:!can,txt:can?'Tek dokunuşla ana ekranına ekle; uygulama gibi tam ekran açılır.':IOS?'Safari’de alttaki Paylaş simgesine dokun, sonra “Ana Ekrana Ekle”yi seç. Turno uygulama gibi tam ekran açılır.':'Tarayıcı menüsünü (⋮) aç, “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç. Turno uygulama gibi tam ekran açılır.',go:()=>this.a2hsGo(),close:()=>this.a2hsClose()};})(),
       sec:(()=>{const er=st.mirErr==='rules',old=staff.filter(s=>s.pin&&s.pin.length<20&&!(s.perm&&s.perm.on)).length,yn=staff.filter(s=>s.perm&&s.perm.on).length;
         return {show:!PP&&!!cfg.on,bad:er,ok:!er,tag:er?'Kurallar bekliyor':'Açık',tg:tgc(er?'tag-accent':'tag-outline'),
           txt:er?'Veritabanı kuralları henüz güncellenmedi. Güncellenene kadar yeni personel bağlantısı oluşturulamaz; mevcut düzen çalışmaya devam eder.':'Personel bağlantılarında ekip kodu yok: her personel yalnızca kendi kaydını ve yayınlanmış çizelgeyi görür. Yetkili kullanıcıların ('+yn+' kişi) bağlantısı tam erişimlidir.',
