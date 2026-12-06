@@ -738,6 +738,25 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
       </div>
     </sc-if>
   </div>
+  <sc-if value="{{ sec.show }}">
+  <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 16px var(--f)">Güvenlik</span><span style="padding:4px 10px;border-radius:999px;background:{{ sec.tg.bg }};color:{{ sec.tg.fg }};font:700 12px var(--f)">{{ sec.tag }}</span></div>
+    <div style="font:500 13px/1.45 var(--f);color:var(--muted)">{{ sec.txt }}</div>
+    <sc-if value="{{ sec.bad }}"><button sc-camel-on-click="{{ sec.copy }}" style="min-height:44px;border:0;border-radius:14px;background:var(--chip);font:700 14px var(--f);cursor:pointer">Yeni kuralları kopyala</button></sc-if>
+    <sc-if value="{{ sec.ok }}">
+      <sc-if value="{{ sec.hasOld }}"><div style="padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)">{{ sec.oldTxt }}</div></sc-if>
+      <sc-if value="{{ sec.done }}"><div style="padding:10px 12px;border-radius:12px;background:var(--ol-soft);color:var(--ol-ink);font:500 13px/1.45 var(--f)">Yenilendi. Şimdi: 1) Diğer yönetici cihazlarına “Bağlantı kodunu paylaş” ile yeni kodu gönderin. 2) Her personele, personel detayından bağlantısını yeniden paylaşın.</div></sc-if>
+      <sc-if value="{{ sec.noAsk }}"><button sc-camel-on-click="{{ sec.askGo }}" style="min-height:44px;border:0;border-radius:14px;background:var(--chip);font:700 14px var(--f);cursor:pointer">Ekip kodunu ve tüm bağlantıları yenile</button></sc-if>
+      <sc-if value="{{ sec.ask }}">
+        <div style="font:500 13px/1.45 var(--f);color:var(--tc-ink)">Eski ekip kodu ve bugüne kadar paylaşılan tüm personel bağlantıları geçersiz olur. Sonrasında diğer yönetici cihazlarını yeniden bağlamanız ve herkese yeni bağlantı göndermeniz gerekir.</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <button sc-camel-on-click="{{ sec.go }}" style="min-height:44px;border:0;border-radius:14px;background:var(--tc);color:var(--on-tc);font:700 14px var(--f);cursor:pointer">Evet, yenile</button>
+          <button sc-camel-on-click="{{ sec.askNo }}" style="min-height:44px;border:0;border-radius:14px;background:var(--chip);font:700 14px var(--f);cursor:pointer">Vazgeç</button>
+        </div>
+      </sc-if>
+    </sc-if>
+  </div>
+  </sc-if>
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 8px;font:700 16px var(--f)">Bildirimler</div>
     <sc-if value="{{ nt.needPerm }}"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)"><span>Bildirim izni kapalı.</span><button sc-camel-on-click="{{ nt.askPerm }}" style="min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--card);font:700 13px var(--f);cursor:pointer">İzin ver</button></div></sc-if>

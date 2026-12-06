@@ -300,11 +300,14 @@ function buildReminders(db,cfg){
 const loadJ=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function readPortal(){try{const m=/[#&?]p=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(m){const o=JSON.parse(b64d(m[1]));if(o&&o.u&&o.t&&o.s&&o.c){localStorage.setItem(LS_PORTAL,JSON.stringify(o));return o;}}
+function readPortal(){try{const m=/[#&?]p=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(m){const o=JSON.parse(b64d(m[1]));if(o&&o.u&&o.s&&o.c&&(o.t||o.p)){localStorage.setItem(LS_PORTAL,JSON.stringify(o));return o;}}
   if(!localStorage.getItem(LS_DB)){const o=loadJ(LS_PORTAL,null);if(o&&o.u)return o;}}catch(e){}return null;}
 const PERMS=[['req','Personel taleplerini onaylama / reddetme'],['plan','Vardiya planı hazırlama ve düzenleme'],['submit','Planı son onaya gönderme'],['hire','İşe giriş kaydı'],['exit','İşten çıkış kaydı'],['rec','Fazla mesai / izin kaydı girme'],['rep','Raporları görme'],['bal','Saat bakiyelerini görme']];
 const OWNER_MAIL='ufuk.gulen@ortunc.com';
-const mkPin=()=>Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');};
+const mkPin=()=>rnd(24);
+const isV2=P=>!!(P&&P.p&&!P.t);/* güvenli personel bağlantısı: ekip kodu yok */
+const RULES='{\n  "rules": {\n    "teams": { "$team": { ".read": true, ".write": true } },\n    "pub": { "$k": { ".read": "$k.length >= 20", ".write": "$k.length >= 20" } },\n    "portal": { "$t": { ".read": "$t.length >= 10", ".write": "$t.length >= 10" } }\n  }\n}';
 const cBase=c=>c.url.replace(/\/+$/,'')+'/teams/'+encodeURIComponent(c.team);
 const cQ=c=>'.json'+(c.secret?'?auth='+encodeURIComponent(c.secret):'');
 function setPath(o,segs,val){let cur=o;for(let i=0;i<segs.length-1;i++){if(cur[segs[i]]==null||typeof cur[segs[i]]!=='object')cur[segs[i]]={};cur=cur[segs[i]];}const k=segs[segs.length-1];if(val==null)delete cur[k];else cur[k]=val;}
@@ -321,7 +324,7 @@ class Component extends DCLogic {
     if(pv){const od=normDb(loadJ(LS_DB,null)||seedDb()),f=Object.values(od.staff).filter(s=>s.status!=='left').sort((a,b)=>(a.ord||0)-(b.ord||0))[0];P={preview:true,s:f&&f.id,u:'',t:''};}
     this.portal=P;
     const db=pv?normDb(loadJ(LS_DB,null)||seedDb()):P?normDb(loadJ(LS_PDB,null)):normDb(loadJ(LS_DB,null)||seedDb());this.db=db;this.pending=loadJ(P?LS_PEND+'.p':LS_PEND,{})||{};
-    const cfg=P?{url:P.u,team:P.t,secret:P.k||'',user:'',on:!pv,notif:{},theme:'auto'}:Object.assign({url:'',team:'',secret:'',user:'',on:false,notif:{talep:true,yarin:true,izin:true}},loadJ(LS_CFG,{}));this.cfg=cfg;
+    const cfg=P?{url:P.u,team:P.t||'',secret:P.k||'',user:'',on:!pv,notif:{},theme:'auto'}:Object.assign({url:'',team:'',secret:'',user:'',on:false,notif:{talep:true,yarin:true,izin:true}},loadJ(LS_CFG,{}));this.cfg=cfg;
     const CUR=wkStart(TODAY);
     return {db,cfg,cfgForm:{url:cfg.url,team:cfg.team,secret:cfg.secret,user:cfg.user,code:''},sync:cfg.on?'connecting':'off',lastSync:0,syncErr:'',
       rqf:'all',wk:CUR,day:dow(TODAY),forcePlan:{},rp:{who:'all',per:'hafta',kind:'vardiya'},tab:'pano',step:0,parsed:null,parseErr:'',parsingFile:'',done:null,
@@ -333,24 +336,25 @@ class Component extends DCLogic {
     window.onNativeNotif=()=>{this.forceUpdate();this.queueRem();};
     window.onNativeExport=ok=>this.flash(ok?'Dosya kaydedildi':'Kaydedilmedi');
     this.onOnline=()=>{if(this.cfg.on){this.openStream();this.flush();}};
-    this.onVis=()=>{if(document.hidden)return;const t=localIso();if(t!==TODAY){TODAY=t;this.setState({wk:wkStart(t),day:dow(t)});}if(this.cfg.on&&!this.es)this.openStream();this.flush();this.queueRem();};
+    this.onVis=()=>{if(document.hidden)return;const t=localIso();if(t!==TODAY){TODAY=t;this.setState({wk:wkStart(t),day:dow(t)});}if(this.cfg.on&&!this.es)this.openStream();this.flush();this.queueRem();this.pollOut();};
     window.addEventListener('online',this.onOnline);document.addEventListener('visibilitychange',this.onVis);
     if(!localStorage.getItem(LS_DB))this.persist();
     if(this.cfg.on)this.openStream();
+    this.pollT=setInterval(()=>this.pollOut(),40000);
     this.queueRem();
     if(!this.portal&&!NA()&&typeof Notification!=='undefined'&&Notification.permission==='default'){const ask=()=>{try{Notification.requestPermission();}catch(e){}document.removeEventListener('click',ask);};document.addEventListener('click',ask);}
   }
-  componentWillUnmount(){[this.tt,this.pt,this.rt,this.ft].forEach(clearTimeout);this.closeStream();window.removeEventListener('online',this.onOnline);document.removeEventListener('visibilitychange',this.onVis);}
+  componentWillUnmount(){[this.tt,this.pt,this.rt,this.ft,this.mt].forEach(clearTimeout);clearInterval(this.pollT);this.closeStream();window.removeEventListener('online',this.onOnline);document.removeEventListener('visibilitychange',this.onVis);}
   back(){const st=this.state;if(st.search!=null){this.setState({search:null});return true;}if(st.sheet){this.setState({sheet:null});return true;}if(['rapor','import','ayar'].includes(st.tab)){this.setState({tab:'more'});return true;}if(st.tab==='personel'&&st.staffId){this.setState({staffId:null});return true;}if(st.tab!=='pano'){this.setState({tab:'pano',staffId:null});return true;}return false;}
   flash(t){clearTimeout(this.tt);this.setState({toast:t});this.tt=setTimeout(()=>this.setState({toast:''}),2800);}
   persist(){clearTimeout(this.pt);this.pt=setTimeout(()=>{try{const P=this.portal;if(P&&P.preview)return;localStorage.setItem(P?LS_PDB:LS_DB,JSON.stringify(this.db));localStorage.setItem(P?LS_PEND+'.p':LS_PEND,JSON.stringify(this.pending));}catch(e){}},200);}
   setMin(L,dl){const m=Object.assign({ortunc:1,elia:1,spa:1},this.cfg.minSh||{});m[L]=Math.max(0,Math.min(20,m[L]+dl));this.saveCfg(Object.assign({},this.cfg,{minSh:m}));}
   saveCfg(cfg){this.cfg=cfg;if(!this.portal)try{localStorage.setItem(LS_CFG,JSON.stringify(cfg));}catch(e){}this.setState({cfg});}
   queueRem(){if(this.portal)return;clearTimeout(this.rt);this.rt=setTimeout(()=>{const A=NA();if(!A||!A.setReminders)return;try{A.setReminders(JSON.stringify(buildReminders(this.db,this.cfg)));}catch(e){}},1200);}
-  commit(fn,msg){const old=this.db;const nd=normDb(fn(JSON.parse(JSON.stringify(old))));this.db=nd;const df=diffDb(old,nd);if(this.portal){const mg=this.mg;Object.keys(df).forEach(k=>{const ok=mg?(k.indexOf('meta/')!==0||k==='meta/digest'):(k.indexOf('reqs/')===0||k.indexOf('ev/')===0);if(!ok)delete df[k];});}Object.assign(this.pending,df);this.setState({db:nd});this.persist();this.queueRem();this.flush();if(msg)this.flash(msg);}
+  commit(fn,msg){const old=this.db;const nd=normDb(fn(JSON.parse(JSON.stringify(old))));this.db=nd;const df=diffDb(old,nd);if(this.portal){const mg=this.mg;Object.keys(df).forEach(k=>{const ok=mg?(k.indexOf('meta/')!==0||k==='meta/digest'||k==='meta/pub'):(k.indexOf('reqs/')===0||k.indexOf('ev/')===0);if(!ok)delete df[k];});}Object.assign(this.pending,df);this.setState({db:nd});this.persist();this.queueRem();this.flush();this.queueMirror(1500);if(msg)this.flash(msg);}
   applyDb(d){this.db=d;this.setState({db:d});this.persist();this.queueRem();}
-  closeStream(){if(this.es){try{this.es.close();}catch(e){}this.es=null;}}
-  openStream(){this.closeStream();const c=this.cfg;if(!c.on||typeof EventSource==='undefined')return;
+  closeStream(){['es','es2'].forEach(k=>{if(this[k]){try{this[k].close();}catch(e){}this[k]=null;}});}
+  openStream(){if(isV2(this.portal))return this.openStreamV2();this.closeStream();const c=this.cfg;if(!c.on||typeof EventSource==='undefined')return;
     try{const es=new EventSource(cBase(c)+cQ(c));this.es=es;
       const h=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m.path==='string')this.remote(m.path,m.data,e.type==='patch');};
       es.addEventListener('put',h);es.addEventListener('patch',h);
@@ -359,7 +363,79 @@ class Component extends DCLogic {
       es.onopen=()=>{this.setState({sync:Object.keys(this.pending).length?'pending':'ok'});this.flush();};
       es.onerror=()=>this.setState({sync:navigator.onLine===false?'offline':'retry'});
     }catch(e){this.setState({sync:'error',syncErr:errTxt(e)});}}
+  openStreamV2(){this.closeStream();const P=this.portal,u=P.u.replace(/\/+$/,'');if(typeof EventSource==='undefined')return;
+    this.pv=this.pv||{pub:null,me:null};
+    const mkEs=(k,url)=>{const es=new EventSource(url);const h=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m.path==='string')this.remoteV2(k,m.path,m.data,e.type==='patch');};
+      es.addEventListener('put',h);es.addEventListener('patch',h);
+      const bad=()=>this.setState({sync:'error',syncErr:errTxt('401')});es.addEventListener('cancel',bad);es.addEventListener('auth_revoked',bad);
+      es.onopen=()=>{this.setState({sync:Object.keys(this.pending).length?'pending':'ok'});this.flush();};
+      es.onerror=()=>this.setState({sync:navigator.onLine===false?'offline':'retry'});return es;};
+    try{this.es=mkEs('pub',u+'/pub/'+encodeURIComponent(P.p)+'.json');this.es2=mkEs('me',u+'/portal/'+encodeURIComponent(P.c)+'.json');}catch(e){this.setState({sync:'error',syncErr:errTxt(e)});}}
+  remoteV2(k,path,data,isPatch){const pv=this.pv,o={x:pv[k]},segs=['x'].concat(path.split('/').filter(Boolean));
+    if(isPatch)Object.keys(data||{}).forEach(kk=>setPath(o,segs.concat(kk.split('/')),data[kk]));else setPath(o,segs,data);
+    pv[k]=o.x&&typeof o.x==='object'?o.x:null;pv['got_'+k]=true;if(pv.got_pub&&pv.got_me)this.applyV2();}
+  applyV2(){const pv=this.pv,P=this.portal,pub=pv.pub||{},me=pv.me||{};
+    const raw={staff:Object.assign({},pub.staff||{}),weeks:{},reqs:Object.assign({},pub.reqs||{}),ev:{}};
+    if(me.me&&me.me.name)raw.staff[P.s]=me.me;else delete raw.staff[P.s];
+    Object.keys(me.mew||{}).forEach(w=>{raw.weeks[w]={src:'plan',pub:true,cells:{[P.s]:me.mew[w]}};});
+    Object.keys(pub.weeks||{}).forEach(w=>{raw.weeks[w]=pub.weeks[w];});
+    const out=me.out||{};Object.keys(out.reqs||{}).forEach(id=>{if(!raw.reqs[id])raw.reqs[id]=out.reqs[id];});Object.keys(out.del||{}).forEach(id=>{delete raw.reqs[id];});
+    Object.keys(this.pending).forEach(kk=>setPath(raw,kk.split('/'),this.pending[kk]));
+    this.applyDb(normDb(raw));this.setState({pLoaded:true,lastSync:Date.now(),sync:Object.keys(this.pending).length?'pending':'ok'});}
+  /* --- yönetici tarafı: personel aynaları (pub/<anahtar>, portal/<pin>) --- */
+  canMirror(){return !!this.cfg.on&&!isV2(this.portal)&&(!this.portal||(!!this.mg&&!this.portal.preview))&&this.state.lastSync>0;}
+  queueMirror(ms){if(isV2(this.portal))return;clearTimeout(this.mt);this.mt=setTimeout(()=>this.mirror(),ms||2500);}
+  buildMirror(){const db=this.db,all=Object.values(db.staff),pubK=(db.meta||{}).pub;if(!pubK)return null;
+    const CUR=wkStart(TODAY),lo=addD(CUR,-28),hi=addD(CUR,35),M={},VWc={},VW=w=>VWc[w]||(VWc[w]=weekView(db,w,all));
+    const cellOut=c=>!c||!c.raw||c.type==='pre'||c.type==='empty'?null:Object.assign({raw:c.raw,loc:c.loc},c.shOv?{sh:c.shift}:{},c.loc2?{sp:{loc:c.loc2,t:c.at}}:{},c.note?{note:c.note}:{},c.gor?{gor:true}:{});
+    const wks=Object.keys(db.weeks).filter(w=>{const v=VW(w);return v.kind==='import'||(v.kind==='plan'&&v.pub);});
+    const st={};all.forEach(s=>{if(s.status==='left'&&!(s.exit&&s.exit.d>=lo))return;st[s.id]={name:s.name,key:s.key||norm(s.name),role:s.role,home:s.home,start:s.start,status:s.status,exit:s.exit||null,no:s.no||null,ord:s.ord||0};});
+    const pw={};wks.filter(w=>w>=lo&&w<=hi).forEach(w=>{const v=VW(w),cells={};Object.keys(v.cells).forEach(id=>{if(st[id])cells[id]=v.cells[id].map(cellOut);});pw[w]={src:'plan',pub:true,cells};});
+    const rq={};Object.values(db.reqs).forEach(r=>{if(r.to>=lo&&(!r.who||st[r.who]))rq[r.id]=r;});
+    M['pub/'+pubK+'/staff']=st;M['pub/'+pubK+'/weeks']=pw;M['pub/'+pubK+'/reqs']=rq;
+    all.forEach(s=>{if(!s.pin||s.status==='left')return;const mew={};wks.forEach(w=>{const c=VW(w).cells[s.id];if(c&&(w<lo||w>hi))mew[w]=c.map(cellOut);});M['portal/'+s.pin+'/me']=s;M['portal/'+s.pin+'/mew']=mew;});
+    return M;}
+  async mirror(){if(!this.canMirror()||this.mirBusy)return;
+    if(!(this.db.meta||{}).pub){if(this.portal)return;this.commit(d=>{d.meta=Object.assign({},d.meta,{pub:rnd(24)});return d;});return;}
+    const M=this.buildMirror();if(!M)return;const prev=this.mirPrev||{},body={},cur={};
+    Object.keys(M).forEach(k=>{const j=JSON.stringify(M[k]);cur[k]=j;if(prev[k]!==j)body[k]=M[k];});
+    const now=Array.from(new Set(Object.keys(M).filter(k=>k.indexOf('portal/')===0).map(k=>k.split('/')[1])));
+    (loadJ('turno.mir.v1',[])||[]).forEach(p=>{if(now.indexOf(p)<0)body['portal/'+p]=null;});
+    if(!Object.keys(body).length)return;this.mirBusy=true;
+    try{const c=this.cfg,r=await fetch(c.url.replace(/\/+$/,'')+'/'+cQ(c),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);
+      this.mirPrev=cur;try{localStorage.setItem('turno.mir.v1',JSON.stringify(now));}catch(e){}if(this.state.mirErr)this.setState({mirErr:''});}
+    catch(e){const t=/401|403/.test(String(e&&e.message))?'rules':'net';if(this.state.mirErr!==t)this.setState({mirErr:t});clearTimeout(this.mt);this.mt=setTimeout(()=>this.mirror(),60000);}
+    finally{this.mirBusy=false;}}
+  async pollOut(){if(!this.canMirror()||this.polling||this.state.mirErr==='rules')return;this.polling=true;
+    try{const c=this.cfg,u=c.url.replace(/\/+$/,''),okD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||''),okId=x=>/^[A-Za-z0-9_-]{1,40}$/.test(x),S=(x,n)=>String(x==null?'':x).slice(0,n);
+      for(const s of Object.values(this.db.staff).filter(x=>x.pin&&x.status!=='left')){let o=null;
+        try{const r=await fetch(u+'/portal/'+encodeURIComponent(s.pin)+'/out'+cQ(c));if(!r.ok)continue;o=await r.json();}catch(e){break;}
+        if(!o||typeof o!=='object')continue;const clr={};
+        this.commit(d=>{
+          Object.keys(o.reqs||{}).forEach(id=>{const r=o.reqs[id];clr['out/reqs/'+id]=null;if(!r||!okId(id)||!okD(r.from)||!okD(r.to))return;const ex=d.reqs[id];if(ex&&(ex.who!==s.id||ex.status!=='bekliyor'))return;
+            const kind=['izin','vardiya','not'].indexOf(r.kind)>=0?r.kind:'not';
+            d.reqs[id]={id,who:s.id,src:'portal',from:r.from,to:r.to<r.from?r.from:r.to,kind,code:kind==='izin'?S(r.code,12):'',val:kind==='vardiya'?S(r.val,11):'',loc:LOC[r.loc]?r.loc:'',text:S(r.text,300),status:kind==='not'?'not':'bekliyor',by:s.name+' · portal',at:+r.at||Date.now()};});
+          Object.keys(o.del||{}).forEach(id=>{clr['out/del/'+id]=null;const ex=d.reqs[id];if(ex&&ex.who===s.id&&ex.status==='bekliyor')delete d.reqs[id];});
+          Object.keys(o.ev||{}).forEach(id=>{clr['out/ev/'+id]=null;const e=o.ev[id];if(!e||!okId(id))return;d.ev=Object.assign({},d.ev,{[id]:{at:+e.at||Date.now(),t:S(e.t,120),b:S(e.b,400),by:s.name}});});
+          return d;});
+        if(Object.keys(clr).length){clearTimeout(this.mt);await this.mirror();try{await fetch(u+'/portal/'+encodeURIComponent(s.pin)+cQ(c),{method:'PATCH',body:JSON.stringify(clr)});}catch(e){}}}
+    }finally{this.polling=false;}}
+  async rotate(){const c=this.cfg;if(!c.on||this.portal||this.rotating)return;
+    if(this.state.mirErr==='rules'){this.flash('Önce veritabanı kuralları güncellenmeli');return;}
+    if(Object.keys(this.pending).length){this.flash('Gönderilmeyi bekleyen değişiklik var · birazdan tekrar deneyin');return;}
+    this.rotating=true;const u=c.url.replace(/\/+$/,''),old=this.db,oldPub=(old.meta||{}).pub,oldPins=Object.values(old.staff).map(s=>s.pin).filter(Boolean);
+    const nd=JSON.parse(JSON.stringify(old));Object.values(nd.staff).forEach(s=>{if(s.pin)s.pin=mkPin();});nd.meta=Object.assign({},nd.meta,{pub:rnd(24)});
+    const nc=Object.assign({},c,{team:rnd(24)});this.closeStream();clearTimeout(this.mt);this.setState({sync:'connecting',rotAsk:false});
+    try{let r=await fetch(cBase(nc)+cQ(nc),{method:'PUT',body:JSON.stringify(nd)});if(!r.ok)throw new Error('HTTP '+r.status);
+      const body={['teams/'+c.team]:{moved:Date.now()}};if(oldPub)body['pub/'+oldPub]=null;oldPins.forEach(p=>{body['portal/'+p]=null;});
+      r=await fetch(u+'/'+cQ(c),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);
+      this.mirPrev={};try{localStorage.removeItem('turno.mir.v1');}catch(e){}this.pending={};this.applyDb(normDb(nd));this.saveCfg(Object.assign(nc,{on:true}));
+      this.setState(s=>({sync:'ok',lastSync:Date.now(),rotDone:true,cfgForm:Object.assign({},s.cfgForm,{team:nc.team})}));this.openStream();this.queueMirror(300);this.flash('Ekip kodu ve tüm bağlantılar yenilendi');}
+    catch(e){this.setState({sync:'error',syncErr:errTxt(e)});this.flash('Yenilenemedi · '+errTxt(e));this.openStream();}
+    finally{this.rotating=false;}}
+  copyRules(){const A=NA();if(navigator.clipboard)navigator.clipboard.writeText(RULES).then(()=>this.flash('Kurallar kopyalandı'),()=>{if(A&&A.shareText)A.shareText(RULES);});else if(A&&A.shareText)A.shareText(RULES);}
   remote(path,data,isPatch){
+    if(!path.split('/').filter(Boolean).length&&!isPatch&&data&&data.moved&&!data.staff){this.closeStream();if(this.portal){this.applyDb(normDb({}));this.setState({pLoaded:true});}else{this.saveCfg(Object.assign({},this.cfg,{on:false}));this.setState({sync:'off'});this.flash('Ekip kodu yenilendi · Ayarlar’dan yeni bağlantı kodunu girin');}return;}
     let raw=JSON.parse(JSON.stringify(this.db));const segs=path.split('/').filter(Boolean);
     if(!segs.length){if(isPatch)Object.keys(data||{}).forEach(k=>setPath(raw,k.split('/'),data[k]));else raw=data&&typeof data==='object'?data:{};}
     else if(isPatch)Object.keys(data||{}).forEach(k=>setPath(raw,segs.concat(k.split('/')),data[k]));
@@ -367,10 +443,12 @@ class Component extends DCLogic {
     Object.keys(this.pending).forEach(k=>setPath(raw,k.split('/'),this.pending[k]));
     const d=normDb(raw);
     if(!this.portal&&!segs.length&&!isPatch&&!Object.keys(d.staff).length&&Object.keys(this.db.staff).length){this.pending=Object.assign(diffDb({},this.db),this.pending);this.flush();return;}
-    this.applyDb(d);setTimeout(()=>this.checkDigest(),1500);this.setState({pLoaded:true,lastSync:Date.now(),sync:Object.keys(this.pending).length?'pending':'ok'});}
+    this.applyDb(d);setTimeout(()=>this.checkDigest(),1500);this.setState({pLoaded:true,lastSync:Date.now(),sync:Object.keys(this.pending).length?'pending':'ok'});this.queueMirror(3000);if(!this.polled){this.polled=true;setTimeout(()=>this.pollOut(),5000);}}
   async flush(){const c=this.cfg;if(!c.on||this.flushing)return;const keys=Object.keys(this.pending);if(!keys.length)return;
     this.flushing=true;const body={};keys.forEach(k=>body[k]=this.pending[k]);
-    try{const r=await fetch(cBase(c)+cQ(c),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);
+    const V2=isV2(this.portal);let wire=body,url=V2?null:cBase(c)+cQ(c);
+    if(V2){wire={};keys.forEach(k=>{const v=body[k];if(k.indexOf('reqs/')===0){wire['out/'+k]=v;if(v==null)wire['out/del/'+k.slice(5)]=true;}else if(k.indexOf('ev/')===0)wire['out/'+k]=v;});url=this.portal.u.replace(/\/+$/,'')+'/portal/'+encodeURIComponent(this.portal.c)+'.json';}
+    try{const r=await fetch(url,{method:'PATCH',body:JSON.stringify(wire)});if(!r.ok)throw new Error('HTTP '+r.status);
       keys.forEach(k=>{if(JSON.stringify(this.pending[k])===JSON.stringify(body[k]))delete this.pending[k];});this.persist();
       this.setState({sync:'ok',lastSync:Date.now(),syncErr:''});}
     catch(e){this.setState({sync:navigator.onLine===false?'offline':'error',syncErr:errTxt(e)});clearTimeout(this.ft);this.ft=setTimeout(()=>this.flush(),20000);}
@@ -380,7 +458,7 @@ class Component extends DCLogic {
     if(!/^https?:\/\//.test(url))url='https://'+url;
     const cfg=Object.assign({},this.cfg,{url,team,secret:(f.secret||'').trim(),user:(f.user||'').trim()});
     this.closeStream();this.setState({sync:'connecting',syncErr:''});
-    try{const r=await fetch(cBase(cfg)+cQ(cfg));if(!r.ok)throw new Error('HTTP '+r.status);const remote=await r.json();
+    try{const r=await fetch(cBase(cfg)+cQ(cfg));if(!r.ok)throw new Error('HTTP '+r.status);const remote=await r.json();if(remote&&remote.moved&&!remote.staff)throw new Error('Bu ekip kodu yenilendi; yeni bağlantı kodunu kullanın');
       if(remote&&remote.staff&&Object.keys(remote.staff).length){this.pending={};this.applyDb(normDb(remote));this.flash('Ekip verisi indirildi');}
       else{const p=await fetch(cBase(cfg)+cQ(cfg),{method:'PUT',body:JSON.stringify(this.db)});if(!p.ok)throw new Error('HTTP '+p.status);this.pending={};this.persist();this.flash('Veriler buluta yüklendi · ekip hazır');}
       this.saveCfg(Object.assign(cfg,{on:true}));this.setState({sync:'ok',lastSync:Date.now(),cfgForm:Object.assign({},f,{url,team})});this.openStream();
@@ -634,10 +712,11 @@ class Component extends DCLogic {
   openExit(id,w){if(!this.guard('exit',id))return;this.setState({sheet:'exit',form:{id,w:w||'',d:w?addD(w,-1):TODAY,reason:'',fromSheet:!!w}});}
   setReq(id,o){this.commit(d=>{if(d.reqs[id])d.reqs[id]=Object.assign({},d.reqs[id],o);return d;});}
   staffLink(id,renew){const c=this.cfg;if(!c.on){this.flash('Önce Ayarlar > Ekip bulutu bağlantısını kurun');return;}
-    const s=this.db.staff[id];if(!s)return;let pin=s.pin;
-    if(!pin||renew){pin=mkPin();this.commit(d=>{d.staff[id]=Object.assign({},d.staff[id],{pin});return d;},renew?'Eski bağlantı iptal edildi':'');}
+    const s=this.db.staff[id];if(!s)return;let pin=s.pin,pub=(this.db.meta||{}).pub;const yet=!!(s.perm&&s.perm.on);
+    if(!yet&&this.state.mirErr==='rules'){this.flash('Güvenli bağlantı için veritabanı kuralları güncellenmeli · Ayarlar › Güvenlik');return;}
+    if(!pin||renew||pin.length<20||!pub){if(!pin||renew||pin.length<20)pin=mkPin();pub=pub||rnd(24);this.commit(d=>{d.staff[id]=Object.assign({},d.staff[id],{pin});d.meta=Object.assign({},d.meta,{pub});return d;},renew?'Eski bağlantı iptal edildi':'');this.queueMirror(200);}
     const base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:PORTAL_BASE;
-    const url=base+'#p='+b64e(JSON.stringify({u:c.url,t:c.team,k:c.secret||'',s:id,c:pin}));
+    const url=base+'#p='+b64e(JSON.stringify(yet?{u:c.url,t:c.team,k:c.secret||'',s:id,c:pin}:{u:c.url,s:id,c:pin,p:pub}));
     const text=s.name.split(' ')[0]+', Turno personel bağlantın:\n'+url+'\n\nBu bağlantıdan vardiyanı görebilir, izin ve çalışma saati talebi gönderebilirsin.';
     const A=NA();if(A&&A.shareText){A.shareText(text);return;}
     if(navigator.share){navigator.share({text}).catch(()=>{});return;}
@@ -668,7 +747,7 @@ class Component extends DCLogic {
     const lines=[];if(subs.length)lines.push('Son onay bekleyen planlar: '+subs.map(w=>wkLabel(w)+' ('+this.db.weeks[w].sub.by+')').join(', '));
     if(reqs.length)lines.push(reqs.length+' bekleyen talep:\n'+reqs.slice(0,30).map(r=>'• '+nm(r.who)+' · '+fd(r.from)+(r.to!==r.from?'–'+fd(r.to):'')+' · '+(r.kind==='izin'?r.code:r.val)).join('\n'));
     this._oldMail('Günlük özet · '+fd(TODAY),lines.join('\n\n'));}
-  setPerm(id,fn){this.commit(d=>{const s=d.staff[id];const p=Object.assign({on:false,locs:[s.home]},s.perm||{});d.staff[id]=Object.assign({},s,{perm:fn(p)});return d;});}
+  setPerm(id,fn){const was=!!((this.db.staff[id]||{}).perm||{}).on;this.commit(d=>{const s=d.staff[id];const p=Object.assign({on:false,locs:[s.home]},s.perm||{});d.staff[id]=Object.assign({},s,{perm:fn(p)});return d;});const is=!!((this.db.staff[id]||{}).perm||{}).on;if(was!==is)this.flash(is?'Yetki verildi · bağlantısını yeniden paylaşın':'Yetki kaldırıldı · bağlantısını yenileyip yeniden paylaşın');}
   submitPlan(w){if(!this.guard('submit'))return;const W0=this.db.weeks[w];if(W0&&W0.pub){this.flash('Bu plan zaten yayında');return;}
     this.commit(d=>{const W=d.weeks[w]||{src:'plan',cells:{}};W.src='plan';W.sub={by:this.mg.name,at:Date.now()};d.weeks[w]=W;return d;},'Plan son onaya gönderildi');
     this.sendMail('Plan son onay bekliyor · '+wkLabel(w),this.mg.name+' '+wkLabel(w)+' vardiya planını hazırladı ve son onayınıza gönderdi. Uygulamada Çizelge › '+wkLabel(w)+' haftasını açıp "Onayla ve yayınla" deyin.');}
@@ -761,7 +840,7 @@ class Component extends DCLogic {
     const MIN=Object.assign({ortunc:1,elia:1,spa:1},this.cfg.minSh||{});
     const th=this.cfg.theme||'auto';try{document.documentElement.style.colorScheme=th==='light'?'light':th==='dark'?'dark':'light dark';}catch(e){}
     const ME=this.portal?db.staff[this.portal.s]:null;
-    const MG=ME&&ME.status!=='left'&&(this.portal.preview||ME.pin===this.portal.c)&&ME.perm&&ME.perm.on?ME.perm:null;
+    const MG=ME&&ME.status!=='left'&&(this.portal.preview||ME.pin===this.portal.c)&&!isV2(this.portal)&&ME.perm&&ME.perm.on?ME.perm:null;
     this.mg=MG?{id:ME.id,name:ME.name,perm:MG}:null;const can=k=>!MG||!!MG[k];
     const isDetail=st.tab==='personel'&&!!st.staffId;
     const cur=isDetail?all.find(s=>s.id===st.staffId):(this.portal&&!MG?all.find(s=>s.id===this.portal.s)||null:null);
@@ -1165,6 +1244,11 @@ class Component extends DCLogic {
         info:cfg.on?'Ekip “'+cfg.team+'” · son eşitleme '+(st.lastSync?fdt(st.lastSync):'—')+(pn?' · '+pn+' değişiklik sırada':'')+(st.syncErr&&bad?' · '+st.syncErr:''):'Bağlanınca ekipteki tüm telefonlar aynı veriyi görür ve değişiklikler anında herkese gider. İlk bağlanan cihaz kendi verisini buluta yükler; sonrakiler buluttan indirir.',
         connectLabel:cfg.on?'Yeniden bağlan':'Bağlan',err:!cfg.on&&st.syncErr?st.syncErr:''},
       cloudConnect:()=>this.cloudConnect(),cloudOff:()=>this.cloudOff(),cloudShare:()=>this.shareCode(),
+      sec:(()=>{const er=st.mirErr==='rules',old=staff.filter(s=>s.pin&&s.pin.length<20&&!(s.perm&&s.perm.on)).length,yn=staff.filter(s=>s.perm&&s.perm.on).length;
+        return {show:!PP&&!!cfg.on,bad:er,ok:!er,tag:er?'Kurallar bekliyor':'Açık',tg:tgc(er?'tag-accent':'tag-outline'),
+          txt:er?'Veritabanı kuralları henüz güncellenmedi. Güncellenene kadar yeni personel bağlantısı oluşturulamaz; mevcut düzen çalışmaya devam eder.':'Personel bağlantılarında ekip kodu yok: her personel yalnızca kendi kaydını ve yayınlanmış çizelgeyi görür. Yetkili kullanıcıların ('+yn+' kişi) bağlantısı tam erişimlidir.',
+          hasOld:old>0,oldTxt:old+' personelin bağlantısı eski tip. Personel detayından bağlantısını yeniden paylaşın ya da aşağıdan hepsini yenileyin.',
+          ask:!!st.rotAsk,noAsk:!st.rotAsk,done:!!st.rotDone,askGo:()=>this.setState({rotAsk:true}),askNo:()=>this.setState({rotAsk:false}),go:()=>this.rotate(),copy:()=>this.copyRules()};})(),
       nt:{needPerm:hasNative&&!perm,noNative:!hasNative,askPerm:()=>{try{Nt.requestNotifications();}catch(e){}},
         items:[['talep','Bekleyen talepler','Her gün 09:30 · onay bekleyen talep varsa'],['yarin','Yarınki vardiya listesi','Her gün 18:00 · lokasyon ve vardiyaya göre'],['izin','Yıllık izin','Çıkış / dönüş akşam 18:00 · yeni hak ediş 7 gün önce'],['dogum','Doğum günleri','Bir gün önce 18:00 ve günü 09:00'],['ekip','Ekip hareketleri','Yeni talep, yetkili onayı, işe giriş / çıkış, son onay bekleyen plan']].map(([k,l,sb])=>({label:l,sub:sb,box:nOn[k]!==false?A:'transparent',kx:nOn[k]!==false?'21px':'3px',go:()=>this.toggleNotif(k)}))},
       backupExport:()=>this.backupExport(),backupImport:()=>this.jsonRef.current&&this.jsonRef.current.click(),

@@ -20,10 +20,15 @@ Personel vardiya, fazla mesai ve izin takibi (Android). Ortunç Otel · Elia Ote
 2. Sol menü **Build → Realtime Database → Veritabanı oluştur** → konum *europe-west1* → **kilitli modda başlat**.
 3. **Kurallar** sekmesine şunu yapıştırıp **Yayınla**:
    ```json
-   { "rules": { "teams": { "$team": { ".read": true, ".write": true } } } }
+   {
+     "rules": {
+       "teams": { "$team": { ".read": true, ".write": true } },
+       "pub": { "$k": { ".read": "$k.length >= 20", ".write": "$k.length >= 20" } },
+       "portal": { "$t": { ".read": "$t.length >= 10", ".write": "$t.length >= 10" } }
+     }
+   }
    ```
-   Ekip kodu tahmin edilemez olmalı (ör. `ortunc-elia-7k2q9x`); kodu bilen veriyi okuyabilir.
-   Daha sıkı güvenlik için: Proje ayarları → Hizmet hesapları → Veritabanı gizli anahtarları → anahtarı Turno'da **Erişim anahtarı** alanına girin ve kuralları `".read": false, ".write": false` yapın.
+   Ekip kodu yalnızca yönetici cihazlarında ve yetkili kullanıcı bağlantılarında bulunur; tahmin edilemez olmalıdır (Ayarlar › Güvenlik › yenile, 24 karakterlik kod üretir). Personel bağlantılarında ekip kodu yoktur.
 4. Veritabanı sayfasının üstündeki adresi kopyalayın (`https://…firebasedatabase.app`).
 5. Turno → sağ üst **Ayarlar** → adres + ekip kodu → **Bağlan**. İlk bağlanan telefon mevcut veriyi buluta yükler.
 6. **Bağlantı kodunu paylaş** ile kodu diğer telefonlara gönderin; onlar **Bağlantı kodu** alanına yapıştırıp **Bağlan**'a dokunur.

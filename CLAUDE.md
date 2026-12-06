@@ -84,6 +84,13 @@ Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` 
 
 - Turno'da yapay zekâ / prompt kullanımı yok; tamamen kural tabanlı.
 - Firebase kuralları README'de. Ekip kodu tahmin edilemez olmalı; mümkünse gizli anahtar + kapalı kurallar.
-- **Bilinen güvenlik açığı:** portal linkinde veritabanı adresi ve ekip kodu var; portal tüm ekip verisini (yöneticilerin `pin`'leri dahil) indirir ve kurallar yazmaya açık. Çözüm için Firebase Auth / kişi başı erişim gerekir.
+- **Güvenlik modeli (kimlik doğrulama yok, tahmin edilemez yol = yetki):**
+  - `teams/<ekip kodu>`: tam veri. Yalnızca yönetici cihazları ve *yetkili* (`perm.on`) personelin bağlantısı bilir (eski tip link `{u,t,k,s,c}`).
+  - Normal personel bağlantısı v2 `{u,s,c:pin,p:pubKey}` — ekip kodu yok (`isV2`). Okur: `pub/<meta.pub>` (aktif personelin ad/görev/lokasyonu, −4…+5 hafta yayınlanmış çizelge, talepler) ve `portal/<pin>` (`me` kendi kaydı, `mew` kendi eski haftaları). Yazar: yalnızca `portal/<pin>/out/{reqs,del,ev}`.
+  - Yönetici cihazları aynaları yazar (`buildMirror`/`mirror`, kökten çok yollu PATCH, yalnızca değişen parçalar) ve outbox'ları 40 sn'de bir toplar (`pollOut`; talep temizlenir: `who` zorla o personel, `status` zorla `bekliyor`).
+  - `rotate()` (Ayarlar › Güvenlik): yeni ekip kodu + yeni pub anahtarı + tüm pinler; eski yol `{moved}` olur, eski cihaz veriyi geri yüklemez.
+  - Kurallar README'de (`RULES` sabiti aynısı). Kurallar eskiyse `state.mirErr==='rules'`, v2 link üretilmez, ana eşitleme çalışır.
+  - Bilinen sınırlar: yetkili kullanıcı ekip kodunu bilir (tam erişim); personel kendi aynasını ve `pub` aynasını bozabilir (yalnızca görüntü, sonraki açılışta yeniden yazılır); yazma koruması için Firebase Auth gerekir.
+  - Test: `tools/test/fakefb.py` (sahte RTDB) + `tools/test/sec_test.py` ile uçtan uca denenir.
 - E-posta bildirimleri formsubmit.co üzerinden gider (adres ilk kullanımda onay ister).
 - Hesaplar bilgilendirme amaçlı; resmi bordro ve SGK kayıtları esastır.
