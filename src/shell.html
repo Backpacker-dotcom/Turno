@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="9bcba79b-f04d-4e88-8e0a-01bb92e70d35"></script>
 <style>
-#t-splash{position:fixed;inset:0;z-index:2147483000;background:#2f3519 url("27baa109-189c-4b0b-a5f9-85042d8d1e29") center/cover no-repeat;transition:opacity .6s ease,transform .6s ease;animation:tSplashBye .6s 7s forwards}
-@media (min-aspect-ratio:3/5){#t-splash{background-size:contain}}
+#t-splash{position:fixed;inset:0;z-index:2147483000;background:#2f3519 center/cover no-repeat;transition:opacity .6s ease,transform .6s ease;animation:tSplashBye .6s 7s forwards}
+@media (min-aspect-ratio:3/5){#t-splash{background-size:contain!important}}
 #t-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 @keyframes tSplashBye{to{opacity:0;visibility:hidden}}
 </style>
@@ -144,7 +144,7 @@ button:active{transform:scale(.97);filter:brightness(.97)}
 <div style="flex:1;overflow-y:auto;overflow-x:hidden">
 <sc-if value="{{ a2hs.show }}">
 <div style="margin:2px 16px 12px;padding:12px;border-radius:20px;background:var(--ol-soft);display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start">
-  <span style="width:44px;height:44px;border-radius:12px;background:#56663A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" sc-camel-view-box="0 0 512 512"><circle cx="372" cy="150" r="34" fill="#E68E68"></circle><path d="M132 156h216a22 22 0 0 1 22 22v8a22 22 0 0 1-22 22h-80v152a26 26 0 0 1-52 0V208h-84a22 22 0 0 1-22-22v-8a22 22 0 0 1 22-22z" fill="#F5EFE6"></path></svg></span>
+  <img src="icons/icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;display:block">
   <span style="display:flex;flex-direction:column;gap:8px;min-width:0">
     <span style="display:flex;flex-direction:column;gap:2px"><span style="font:800 15px var(--f);color:var(--ol-ink)">Turno’yu ana ekrana ekle</span><span style="font:500 13px/1.4 var(--f);color:var(--ol-ink)">{{ a2hs.txt }}</span></span>
     <span style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1085,7 +1085,7 @@ button:active{transform:scale(.97);filter:brightness(.97)}
 <div style="display:flex;flex-direction:column;gap:14px">
   <sc-if value="{{ a2hs.show }}">
 <div style="margin:0;padding:12px;border-radius:20px;background:var(--ol-soft);display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start">
-  <span style="width:44px;height:44px;border-radius:12px;background:#56663A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" sc-camel-view-box="0 0 512 512"><circle cx="372" cy="150" r="34" fill="#E68E68"></circle><path d="M132 156h216a22 22 0 0 1 22 22v8a22 22 0 0 1-22 22h-80v152a26 26 0 0 1-52 0V208h-84a22 22 0 0 1-22-22v-8a22 22 0 0 1 22-22z" fill="#F5EFE6"></path></svg></span>
+  <img src="icons/icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;display:block">
   <span style="display:flex;flex-direction:column;gap:8px;min-width:0">
     <span style="display:flex;flex-direction:column;gap:2px"><span style="font:800 15px var(--f);color:var(--ol-ink)">Turno’yu ana ekrana ekle</span><span style="font:500 13px/1.4 var(--f);color:var(--ol-ink)">{{ a2hs.txt }}</span></span>
     <span style="display:flex;gap:8px;flex-wrap:wrap">

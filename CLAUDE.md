@@ -40,7 +40,7 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 - **Kendiliğinden güncelleme (web / ana ekran):** `build.py` şablonun özetini `BUILD` sabitine ve kökteki `version.json`'a yazar (`src/app.js`'te `__BUILD__` yer tutucusu kalır; `unpack.py` geri çevirir). Uygulama açılışta, öne gelince ve 10 dk'da bir `version.json`'a bakar; farklıysa ve açık form / gönderilmemiş değişiklik yoksa yeniden yüklenir (`checkUpdate`/`applyUpdate`, oturum başına sürüm başına bir deneme). `version.json` her push'ta `index.html` ile birlikte gitmeli. Test: `tools/test/upd_test.py`.
 - Portalda ve yetkili ana ekranında kapatılabilir "ana ekrana ekle" kartı (`a2hs`, `turno.a2hs.v1`); Chrome'da `beforeinstallprompt` ile tek dokunuş.
 - `tools/build.py` dış sayfanın başlığını ve `og:` etiketlerini (WhatsApp önizlemesi) yazar.
-- Simge: zeytin zemin, krem T, kiremit nokta (`icons/`); APK simgesi (`android.yml`, `ic_launcher`) hâlâ eski renklerde.
+- Simge: baykuş (`icons/icon-192/512/180.png`, maskeli `icon-maskable-512.png`, APK ön planı `icon-fg-432.png`); açılış görselinden kırpılıp üretildi. APK simgesi de aynı (`android.yml`: `drawable/ic_launcher.png` + `drawable-anydpi-v26/ic_launcher.xml` uyarlanabilir simge), bildirim simgesi baykuş silüeti.
 
 ## Veri ve bulut
 
@@ -90,7 +90,7 @@ Kullanıcının isteği: uygulamalar mağaza uygulaması kadar canlı ve güzel 
 - Yeni varlık (yazı tipi) eklemek: dosyayı `src/assets/`'e koy, `src/bundle.json`'a uuid ile ekle; `build.py` pakete alır, şablonda uuid ile anılır.
 - Yetkili kullanıcılar (`perm.on`, bağlantıyla giren) yönetici arayüzünü görür; kendi vardiya kartı, hafta şeridi ve bakiye kutuları "Bugün" ekranının üstünde gösterilir (`mgMe`). Kutuya dokununca kendi personel detayı açılır (`pt.goBal`).
 - Yetkili ana ekranı personel ekranıyla aynı düzende: avatarlı başlık (`mgPano`, `hdr.tcol`), kahraman kart, hafta çipleri, şerit, kutular, Taleplerim, Yeni talep; altında yönetici bölümleri. Yönetici alt gezinmesi de yüzen hap.
-- **Açılış ekranı:** kullanıcının verdiği baykuş görseli (`src/assets/splash-*.webp`, pakette varlık). Şablonda `#t-splash` (statik div, `<head>`'deki stil) → uygulama açılınca ~1,2 sn sonra `.out` ile söner; JS çalışmazsa 7 sn'de CSS ile kaybolur. Paket açılırken (dış sayfa) `build.py` zeytin zemin + T işareti + "Yükleniyor…" yazar. PWA `background_color` aynı zeytin (`#2f3519`).
+- **Açılış ekranı:** kullanıcının verdiği baykuş görseli, kaynak `src/assets/splash.webp` (paket varlığı değil). `build.py` onu dış sayfaya `#t-splash` olarak veri-URI ile gömer; görsel ilk boyamadan itibaren görünür. Yükleyiciye iki yama yapılır (`/*t-keep*/`: belge değişirken aynı öğe yeni belgeye taşınır; `setStatus`: yalnızca hata mesajı görünür). Şablondaki `#t-splash` yer tutucudur. Uygulama açılınca ~1,2 sn sonra `.out` ile söner; JS çalışmazsa 7 sn'de CSS ile kaybolur. **T işareti kullanılmıyor**: her yerde baykuş (kullanıcı istedi). PWA `background_color` `#2f3519`.
 - Henüz eski görünümde: yönetici ekranları, portalın Çizelge / Talepler / Bakiyem sekmeleri. Aynı dile taşınacak.
 
 ## Geçmiş ve raporlar
