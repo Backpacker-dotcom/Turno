@@ -1,0 +1,40 @@
+{
+  "assets": {
+    "9bcba79b-f04d-4e88-8e0a-01bb92e70d35": {
+      "file": "runtime/dc-runtime.js",
+      "mime": "text/javascript",
+      "compressed": true
+    },
+    "842a57a4-4492-4b74-87e1-5f2a6a0216e6": {
+      "file": "runtime/react.production.min.js",
+      "mime": "text/javascript",
+      "compressed": true
+    },
+    "ea8f5a4e-a619-434d-b754-89e459f5c50a": {
+      "file": "runtime/react-dom.production.min.js",
+      "mime": "text/javascript",
+      "compressed": true
+    },
+    "0ca4879d-2c74-4503-97db-e32b7c8d78c0": {
+      "file": "assets/font-0ca4879d.woff2",
+      "mime": "font/woff2",
+      "compressed": false
+    },
+    "51fed46b-6d64-49ed-adec-851ac761b2ce": {
+      "file": "assets/font-51fed46b.woff2",
+      "mime": "font/woff2",
+      "compressed": false
+    }
+  },
+  "page_order": [],
+  "ext_resources": [
+    {
+      "id": "https://unpkg.com/react@18.3.1/umd/react.production.min.js",
+      "uuid": "842a57a4-4492-4b74-87e1-5f2a6a0216e6"
+    },
+    {
+      "id": "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js",
+      "uuid": "ea8f5a4e-a619-434d-b754-89e459f5c50a"
+    }
+  ]
+}

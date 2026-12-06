@@ -1,0 +1,18 @@
+{
+  "expiryWarnDays": {
+    "editor": "range",
+    "default": 30,
+    "min": 7,
+    "max": 60,
+    "step": 1,
+    "unit": "gün",
+    "tsType": "number",
+    "section": "Kurallar"
+  },
+  "portalPreview": {
+    "editor": "boolean",
+    "default": false,
+    "tsType": "boolean",
+    "section": "Personel portalı"
+  }
+}

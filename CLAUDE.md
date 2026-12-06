@@ -1,0 +1,77 @@
+# Turno — geliştirme rehberi
+
+Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, izin ve talep takibi uygulaması. Sahibi Ufuk Gülen (FOM). Uygulama Türkçe; kullanıcıyla Türkçe konuş.
+
+## Dosya düzeni
+
+| Yol | Ne |
+|---|---|
+| `index.html` | **Canlı uygulama.** Tek dosyalık paket (Claude Design / x-dc dışa aktarımı). Elle düzenleme; `src/`'den üret. |
+| `src/app.js` | Uygulamanın tüm mantığı (React bileşeni `Component extends DCLogic`, ~1170 satır). Asıl düzenlenecek dosya. |
+| `src/shell.html` | Ekran şablonu: HTML/CSS, `{{ }}` bağları, `<sc-if>`/`<sc-for>`, `sc-camel-on-click`. İçinde `__PROPS__` ve `__APP_JS__` yer tutucuları var; dokunma. |
+| `src/settings.json` | Tasarım panelinde görünen ayarlar (`expiryWarnDays`, `portalPreview`). Bileşende `this.props.<ad>`. |
+| `src/runtime/` | x-dc çalışma zamanı + React 18.3.1. Değiştirme. |
+| `src/assets/` | Gömülü yazı tipleri (woff2). |
+| `src/bundle.json` | Paket haritası (uuid → dosya). Elle değiştirme. |
+| `tools/unpack.py` | `index.html` → `src/` (biri GitHub'da index.html'i elle değiştirirse önce bunu çalıştır). |
+| `tools/build.py` | `src/` → `index.html`. Değişmeyen parçalar aynen kalır; hiçbir şey değişmediyse çıktı bayt bayt aynıdır. |
+| `logic.js` | **Eski kopya** (portal, yetkiler, veri kontrolü yok). Kullanılmıyor; referans alma. |
+| `.github/workflows/android.yml` | APK'yı üreten iş akışı; Java/Android kodu bu dosyanın içinde heredoc olarak yazılı. |
+| `release.keystore` | APK imza anahtarı. Silme/değiştirme: değişirse telefonlardaki uygulama güncellenemez. |
+
+## Geliştirme döngüsü
+
+1. `src/app.js` / `src/shell.html` / `src/settings.json` düzenle.
+2. `python3 tools/build.py`
+3. Kontrol: `index.html`'i headless Chrome ile aç (`/usr/bin/google-chrome`, Playwright), 390 px telefon genişliğinde ekran görüntüsü al, `pageerror` olmasın.
+4. Commit + push → `main`. Kullanıcıya sormadan push etme (canlı uygulama herkeste değişir).
+
+## Yayın ve güncelleme nasıl işler
+
+- **Web / personel portalı:** GitHub Pages → `https://backpacker-dotcom.github.io/Turno/`.
+- **Android APK:** `com.backpacker.turno`, minSdk 24. WebView, `index.html`'i `https://turno.local/index.html` sanal adresinden assets'ten açar; açılışta (ve en az 60 sn arayla) `raw.githubusercontent.com/Backpacker-dotcom/Turno/main/index.html` indirip saklar → **index.html push'u = herkese güncelleme**, değişiklik ikinci açılışta görünür. Yeniden kurulum gerekmez.
+- Yeni APK yalnızca `android.yml` değişince ya da Actions'tan elle çalıştırınca derlenir → Releases `v1.0.<run>`, `Turno.apk`.
+- Native köprü (`window.Android`): `setReminders(json)`, `shareText`, `sharePdf`, `exportText`, `notificationsAllowed`, `requestNotifications`. JS tarafı geri çağrıları: `turnoBack`, `onNativeToast`, `onNativeNotif`, `onNativeExport`.
+
+## Veri ve bulut
+
+- Yerel: `localStorage` → `turno.db.v1` (veri), `turno.cfg.v1` (ayar), `turno.pend.v1` (gönderilmemiş değişiklikler); portal için `turno.portal.v1`, `turno.pdb.v1`.
+- Bulut: Firebase **Realtime Database** (Firestore değil), REST + `EventSource` akışı. Yol: `<url>/teams/<ekip kodu>.json[?auth=<gizli anahtar>]`.
+- Her değişiklik `commit(fn)` ile yapılır → `normDb` → `diffDb` ile yol bazlı yama (`staff/<id>`, `weeks/<pzt tarihi>`, `reqs/<id>`, `dismissed`, `meta`, `ev`) → `pending` → `PATCH`. Çevrimdışıyken bekler, bağlantı gelince gönderilir.
+- `ev` (ekip bildirimleri) 14 günden eskiyse atılır.
+- Veritabanı şeması `db = {staff, weeks, reqs, dismissed, meta, ev}`:
+  - `staff[id]`: `name, role, home (ortunc|elia|spa), start, birth, ap (devreden izin günü), status, exit{d,reason}, ord, no, pin, perm{on,locs,req,plan,submit,hire,exit,rec,rep,bal}`, kayıt dizileri `fm` (fazla mesai), `use` (E-OFF kullanımı), `debt` (devir borcu), `yl` (yıllık izin), `rap`/`rp` (rapor), `hw` (hafta tatili).
+  - `weeks[pazartesi]`: Excel'den gelen (`src:'import'`, `rows`, `ov` düzeltmeler) ya da uygulamada planlanan (`cells`, `sub` onaya gönderildi, `pub` yayında).
+  - `reqs[id]`: personel talepleri, `status:'bekliyor'|...`.
+  - `meta`: `mail` (özet e-postası, varsayılan `ufuk.gulen@ortunc.com`), `mailOn`, `digest`.
+
+## İş kuralları (değiştirirken dikkat)
+
+- Lokasyonlar `LOC`: Ortunç Otel ve Elia Otel (Sabah 08–16 / Akşam 16–24 / Gece 24–08), Spa (Gündüz, tek vardiya).
+- Hücre kodları (`normRaw`/`parseCell`): `HH:MM-HH:MM` çalışma; `OFF`/`H-OFF` hafta tatili; `A-OFF`/`B-OFF`/`E-OFF` → **E-OFF** (fazla mesai izni, −7,5 sa); `Y-İZİN` yıllık izin (1 gün düşer); `RAPOR`.
+- Günlük norm `DAY = 7,5 sa`. Çalışma saati = vardiya süresi − 0,5 sa mola. 7,5'i aşan kısım fazla mesai, altı eksik.
+- Fazla mesai bakiyesi (`calc`): her kayıt 1:1 alacak; **120 gün** (`EXP`) içinde kullanılmazsa kalan 1:1,5'e çevrilir. E-OFF kullanımı önce 1:1,5'ten, sonra 1:1'den, en eskiden düşer; karşılanmayan kısım **borç** olur, borç yeni fazla mesaiden kapanır (borca ×1,5 uygulanmaz).
+- Yıllık izin (`ent`/`entY`): 1–5 yıl 14 gün, 6–14 yıl 20 gün, 15+ yıl 26 gün; 18 yaş ve altı ya da 50 ve üstü en az 20 gün. Hak, işe giriş yıl dönümünde doğar.
+- Deneme süresi 2 ay. İşten çıkışta `exitRows`: kalan izin, alacak 1:1 / 1:1,5, borç, ödenmemiş hafta tatili, net saat, kıdem.
+- Hatırlatıcılar (`buildReminders`, 14 gün ileri, en çok 150): 09:30 bekleyen talepler, 18:00 yarının vardiyası, yıllık izne çıkış/dönüş, izin hakkı (7 gün önce ve günü), doğum günü (önceki akşam ve 09:00), ekip olayları. Ayarlar `cfg.notif.{talep,yarin,izin,dogum,ekip}`.
+- `settings.json` → `expiryWarnDays` (7–60, vars. 30): süre dolumu uyarısı kaç gün önce; `portalPreview`: yönetici ekranında personel portalını önizle.
+
+## Personel portalı ve yetkiler
+
+- Portal linki: `PORTAL_BASE#p=<base64url {u: db url, t: ekip, s: personel id, c: pin, k?}>`. Personel kendi haftasını görür (`pTab:'haftam'`), talep gönderir; portaldan yalnızca `reqs/` ve `ev/` yazılabilir.
+- Personel `perm.on` ve doğru pin'e sahipse **yönetici** sayılır (`this.mg`); `PERMS`: talep onayı, plan hazırlama, onaya gönderme, işe giriş, işten çıkış, mesai/izin kaydı, rapor, bakiye görme. Her işlem `guard(k)` ile denetlenir; `perm.locs` hangi lokasyonları yönetebileceğini sınırlar.
+- Önizleme: `#onizleme` hash'i ya da `portalPreview` ayarı.
+
+## Ekranlar
+
+Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` gün/hafta, `loc` filtresi), `talep`, `personel` (+ `staffId` detay), `more` → `rapor` (haftalık/aylık PDF, WhatsApp), `import` (Excel .xlsx, `parseGrid`), `ayar` (bulut, bildirimler, yetkiler, e-posta). Alt sayfalar `sheet`, bildirim `flash()`.
+
+## Excel içe aktarma
+
+“Günler” satırında Pzt–Paz tarihleri; “Ortunç Otel”/“Elia Otel” blok başlıkları; isim satırında 7 hücre; altındaki görev ve lokasyon satırları okunur. `.xls` desteklenmez.
+
+## Notlar
+
+- Turno'da yapay zekâ / prompt kullanımı yok; tamamen kural tabanlı.
+- Firebase kuralları README'de. Ekip kodu tahmin edilemez olmalı; mümkünse gizli anahtar + kapalı kurallar.
+- Hesaplar bilgilendirme amaçlı; resmi bordro ve SGK kayıtları esastır.
