@@ -3,8 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="9bcba79b-f04d-4e88-8e0a-01bb92e70d35"></script>
+<style>
+#t-splash{position:fixed;inset:0;z-index:2147483000;background:#2f3519 url("27baa109-189c-4b0b-a5f9-85042d8d1e29") center/cover no-repeat;transition:opacity .6s ease,transform .6s ease;animation:tSplashBye .6s 7s forwards}
+@media (min-aspect-ratio:3/5){#t-splash{background-size:contain}}
+#t-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+@keyframes tSplashBye{to{opacity:0;visibility:hidden}}
+</style>
 </head>
 <body>
+<div id="t-splash" aria-hidden="true"></div>
 
 <x-dc>
 <helmet>
@@ -114,7 +121,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
 @keyframes tRing{from{stroke-dasharray:0 163.4}}
 button{transition:transform .14s ease,filter .14s ease;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97);filter:brightness(.97)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(#t-splash){animation:none!important;transition:none!important}}
 </style>
 </helmet>
 <div style="position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);font-family:var(--f);color:var(--ink)">
@@ -126,9 +133,10 @@ button:active{transform:scale(.97);filter:brightness(.97)}
 <div style="flex:none;padding:14px 16px 10px;display:flex;align-items:center;gap:12px">
   <sc-if value="{{ isDetail }}"><button sc-camel-on-click="{{ back }}" aria-label="Geri" style="flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if>
   <sc-if value="{{ isSub }}"><button sc-camel-on-click="{{ goMore }}" aria-label="Geri" style="flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if>
+  <sc-if value="{{ mgPano }}"><span style="flex:none;width:52px;height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 28% 22%,#8a9a62,transparent 55%),radial-gradient(circle at 80% 85%,#c9683f,transparent 58%),#56663A;color:#F5EFE6;font:600 20px/1 'Fraunces',Georgia,serif;box-shadow:0 10px 20px -12px rgba(60,70,30,.8)">{{ pt.ini }}</span></sc-if>
   <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
     <span style="font:600 13px var(--f);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hdr.kicker }}</span>
-    <span style="font:800 24px/1.15 var(--f);letter-spacing:-0.015em;overflow-wrap:anywhere">{{ hdr.title }}</span>
+    <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font:800 24px/1.15 var(--f);letter-spacing:-0.015em;overflow-wrap:anywhere;color:{{ hdr.tcol }}">{{ hdr.title }}</span><sc-if value="{{ mgPano }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" style="flex:none"><path d="M12 13v9" stroke="var(--ol)" stroke-width="1.8" stroke-linecap="round" fill="none"></path><path d="M12 19c-2.4 0-4-1.2-4.6-3 2.4-.4 4 .6 4.6 3zM12 17c2.2 0 3.7-1 4.4-2.6-2.2-.5-3.8.3-4.4 2.6z" fill="var(--ol)"></path><g fill="#E0A04A"><circle cx="12" cy="4.2" r="2.6"></circle><circle cx="16" cy="6.5" r="2.6"></circle><circle cx="16" cy="11" r="2.6"></circle><circle cx="12" cy="13.3" r="2.6"></circle><circle cx="8" cy="11" r="2.6"></circle><circle cx="8" cy="6.5" r="2.6"></circle></g><circle cx="12" cy="8.8" r="2.4" fill="#B4552F"></circle></svg></sc-if></span>
   </div>
   <button sc-camel-on-click="{{ openSearch }}" aria-label="Ara" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
 </div>
@@ -165,6 +173,7 @@ button:active{transform:scale(.97);filter:brightness(.97)}
       <div style="position:relative;height:1px;margin:8px 0 4px;background:color-mix(in oklab,var(--ink) 16%,transparent)"></div>
       <span style="position:relative;font:italic 500 15px var(--f);color:var(--ink)">{{ pt.hero.tmr }}</span>
     </div>
+  <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px;margin:0 -2px -8px"><sc-for list="{{ pt.weeks }}" as="pw" hint-placeholder-count="4"><button sc-camel-on-click="{{ pw.go }}" style="flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:{{ pw.bg }};color:{{ pw.fg }};box-shadow:{{ pw.sh }};font:600 15px var(--f);cursor:pointer">{{ pw.label }}</button></sc-for></div>
   <div style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;animation:tIn .5s .06s cubic-bezier(.2,.8,.2,1) both">
           <span style="display:flex;flex-direction:column;gap:2px"><span style="font:800 24px/1.1 var(--f);letter-spacing:-0.015em">{{ pt.wkTitle }}</span><span style="font:500 14px var(--f);color:var(--muted)">{{ pt.wkSum }}</span></span>
@@ -192,6 +201,14 @@ button:active{transform:scale(.97);filter:brightness(.97)}
           <span style="font:500 15px var(--f)">Fazla mesai izni</span>
           <span style="display:flex;flex-direction:column;gap:4px"><span style="color:{{ pt.fm.c }};white-space:nowrap"><span style="font:800 30px/1 var(--f);letter-spacing:-0.02em">{{ pt.fm.v }}</span><span style="font:700 18px/1 var(--f)"> sa</span></span><span style="font:500 13px/1.25 var(--f);color:var(--ink)">{{ pt.fm.txt }}</span></span>
         </button>
+      </div>
+  <div style="display:flex;flex-direction:column;gap:10px;animation:tIn .55s .4s cubic-bezier(.2,.8,.2,1) both">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:800 22px/1.1 var(--f);letter-spacing:-0.015em">Taleplerim</span><sc-if value="{{ pt.moreReqs }}"><button sc-camel-on-click="{{ pt.goReqs }}" style="border:0;background:none;padding:4px 0;font:600 13px var(--f);color:var(--ol-ink);cursor:pointer">Tümü</button></sc-if></div>
+        <sc-for list="{{ pt.reqs3 }}" as="q" hint-placeholder-count="1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line)"><span style="font:600 15px var(--f);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ q.short }}</span><span style="flex:none;padding:4px 12px;border-radius:999px;background:{{ q.pb }};color:{{ q.pf }};font:700 13px var(--f)">{{ q.status }}</span></div>
+        </sc-for>
+        <sc-if value="{{ pt.noReqs }}"><div style="padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line);font:500 14px var(--f);color:var(--muted)">Bekleyen talebin yok.</div></sc-if>
+        <button sc-camel-on-click="{{ pt.newReq }}" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;margin-top:2px;border:0;border-radius:999px;background:linear-gradient(180deg,#667747,#4b5a31);color:#fff;box-shadow:0 16px 26px -16px rgba(60,70,30,.9);font:700 18px var(--f);cursor:pointer"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>Yeni talep</button>
       </div>
   </sc-if>
 
@@ -1047,7 +1064,7 @@ button:active{transform:scale(.97);filter:brightness(.97)}
 
 </div>
 
-<div style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px 10px;background:var(--card);box-shadow:0 -1px 0 var(--line)">
+<div style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 12px calc(12px + env(safe-area-inset-bottom));padding:8px 4px 8px;border-radius:30px;background:var(--card);box-shadow:0 18px 36px -18px rgba(50,40,15,.6),0 0 0 1px var(--line)">
   <button sc-camel-on-click="{{ goPano }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;color:{{ tc.pano }};font:700 12px var(--f);cursor:pointer"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ tb.pano }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>Bugün</button>
   <button sc-camel-on-click="{{ goCiz }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;color:{{ tc.ciz }};font:700 12px var(--f);cursor:pointer"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ tb.ciz }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg></span>Çizelge</button>
   <button sc-camel-on-click="{{ goPersonel }}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;color:{{ tc.personel }};font:700 12px var(--f);cursor:pointer"><span style="width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ tb.personel }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Personel</button>

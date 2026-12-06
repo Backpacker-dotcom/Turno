@@ -342,6 +342,7 @@ class Component extends DCLogic {
   a2hsClose(){try{localStorage.setItem('turno.a2hs.v1','1');}catch(e){}this.forceUpdate();}
   componentDidMount(){
     this.setupPwa();
+    {const sp=document.getElementById('t-splash');if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{try{sp.remove();}catch(e){}},750);},1150);}
     window.turnoBack=()=>this.back();
     window.onNativeToast=t=>this.flash(t);
     window.onNativeNotif=()=>{this.forceUpdate();this.queueRem();};
@@ -957,7 +958,8 @@ class Component extends DCLogic {
           rows:o.map(r=>{const s2=db.staff[r.who],ok=r.status==='onay';return {name:sn(s2),sub:s2.role+' · '+LOC[s2.home].s,val:reqShort(r),st:ok?'Onaylı':'Bekliyor',sbg:ok?'var(--ol-soft)':'var(--tc)',sfg:ok?'var(--ol-ink)':'var(--on-tc)'};})};});
         const mine=reqs.filter(r=>r.who===me.id&&r.to>=addD(TODAY,-14)).sort((a,b)=>a.from<b.from?1:-1);
         pt.reqs=mine.map(r=>{const it=reqItem(r),pend=r.status==='bekliyor';const rg=r.from===r.to?fs(r.from):r.from.slice(0,7)===r.to.slice(0,7)?(+r.from.slice(8))+'–'+fs(r.to):fs(r.from)+' – '+fs(r.to);return {short:(r.kind==='not'?'Not':reqShort(r))+' · '+rg,line:it.line,kind:it.kindTag,status:it.statusTag||'Not',pend,sbg:pend?'var(--tc)':r.status==='red'?'var(--chip)':'var(--ol-soft)',sfg:pend?'var(--on-tc)':r.status==='red'?'var(--muted)':'var(--ol-ink)',text:r.text,hasText:!!r.text,del:()=>this.delReq(r.id)};});
-        pt.noReqs=!mine.length;pt.reqs3=pt.reqs.slice(0,3).map(r=>Object.assign({},r,{pb:r.pend?'light-dark(#F8E6C2,#4a3a18)':r.sbg,pf:r.pend?'light-dark(#8a5a00,#f2c66d)':r.sfg}));pt.moreReqs=pt.reqs.length>3;pt.goReqs=()=>this.setState({pTab:'talep',pView:'ben',sheet:null});}}
+        pt.noReqs=!mine.length;pt.reqs3=pt.reqs.slice(0,3).map(r=>Object.assign({},r,{pb:r.pend?'light-dark(#F8E6C2,#4a3a18)':r.sbg,pf:r.pend?'light-dark(#8a5a00,#f2c66d)':r.sfg}));pt.moreReqs=pt.reqs.length>3;pt.goReqs=MG?()=>this.setState({tab:'talep',staffId:null,sheet:null}):()=>this.setState({pTab:'talep',pView:'ben',sheet:null});}}
+    hdr.tcol='inherit';if(MG&&pt.ok&&pt.hero&&st.tab==='pano'&&!cur){hdr.kicker=pt.kicker;hdr.title=pt.title;hdr.tcol='var(--ol)';}
     const lk={has:!!(cur&&cur.pin),tag:cur&&cur.pin?'Aktif':'Yok',bg:cur&&cur.pin?'var(--ol-soft)':'var(--chip)',fg:cur&&cur.pin?'var(--ol-ink)':'var(--muted)',
       info:cfg.on?'Personel bu bağlantıyla kendi vardiyasını görür, izin ve çalışma saati talebi gönderir. Talepler siz onaylayana kadar çizelgede kırmızı görünür.':'Bağlantı oluşturmak için önce Daha fazla › Ayarlar › Ekip bulutu bağlantısını kurun.',
       shareLabel:cur&&cur.pin?'Bağlantıyı paylaş':'Bağlantı oluştur',share:()=>cur&&this.staffLink(cur.id),renew:()=>cur&&this.staffLink(cur.id,true)};
@@ -1291,7 +1293,7 @@ class Component extends DCLogic {
       searchOpen:st.search!=null,searchQ:st.search||'',openSearch:()=>this.setState({search:''}),closeSearch:()=>this.setState({search:null}),onSearch:e=>this.setState({search:e.target.value}),
       sStaff,sDays,hasS:sStaff.length>0,hasD:sDays.length>0,noAlerts:!alerts.length,sNone:!!sq&&!sStaff.length&&!sDays.length,sEmpty:!sq,
       appInfo:'Turno '+APP_VER+' · '+all.length+' personel kaydı · '+Object.keys(db.weeks).length+' hafta',
-      isTrueOwner:!PP,isMgr:!!MG,mgMe:!!MG&&pt.ok&&!!pt.hero,canBal:can('bal'),canDet:can('bal')&&!!st.det,canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
+      isTrueOwner:!PP,isMgr:!!MG,mgMe:!!MG&&pt.ok&&!!pt.hero,mgPano:!!MG&&pt.ok&&!!pt.hero&&st.tab==='pano'&&!cur,canBal:can('bal'),canDet:can('bal')&&!!st.det,canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
       mgInfo:MG?'Yetkili kullanıcı · '+(MG.locs||[]).map(L=>LOC[L].s).join(', '):'',
       mailUI:{to:(db.meta||{}).mail||OWNER_MAIL,on:(db.meta||{}).mailOn!==false,tag:(db.meta||{}).mailOn!==false?'Açık':'Kapalı',tg:tgc((db.meta||{}).mailOn!==false?'tag-accent':'tag-neutral'),
         onTo:e=>{const v=e.target.value.trim();this.commit(d=>{d.meta=Object.assign({},d.meta,{mail:v});return d;});},

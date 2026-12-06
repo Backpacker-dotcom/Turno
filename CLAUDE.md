@@ -89,6 +89,8 @@ Kullanıcının isteği: uygulamalar mağaza uygulaması kadar canlı ve güzel 
 - Hareket: girişte `tIn`/`tPop` (kademeli gecikme), halka `tRing`, bugün `tGlow`, tüm düğmelerde basınca küçülme. `prefers-reduced-motion` ile kapanır. Animasyonlar satır içi `animation:` ile verilir.
 - Yeni varlık (yazı tipi) eklemek: dosyayı `src/assets/`'e koy, `src/bundle.json`'a uuid ile ekle; `build.py` pakete alır, şablonda uuid ile anılır.
 - Yetkili kullanıcılar (`perm.on`, bağlantıyla giren) yönetici arayüzünü görür; kendi vardiya kartı, hafta şeridi ve bakiye kutuları "Bugün" ekranının üstünde gösterilir (`mgMe`). Kutuya dokununca kendi personel detayı açılır (`pt.goBal`).
+- Yetkili ana ekranı personel ekranıyla aynı düzende: avatarlı başlık (`mgPano`, `hdr.tcol`), kahraman kart, hafta çipleri, şerit, kutular, Taleplerim, Yeni talep; altında yönetici bölümleri. Yönetici alt gezinmesi de yüzen hap.
+- **Açılış ekranı:** kullanıcının verdiği baykuş görseli (`src/assets/splash-*.webp`, pakette varlık). Şablonda `#t-splash` (statik div, `<head>`'deki stil) → uygulama açılınca ~1,2 sn sonra `.out` ile söner; JS çalışmazsa 7 sn'de CSS ile kaybolur. Paket açılırken (dış sayfa) `build.py` zeytin zemin + T işareti + "Yükleniyor…" yazar. PWA `background_color` aynı zeytin (`#2f3519`).
 - Henüz eski görünümde: yönetici ekranları, portalın Çizelge / Talepler / Bakiyem sekmeleri. Aynı dile taşınacak.
 
 ## Geçmiş ve raporlar

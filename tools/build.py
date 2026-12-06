@@ -41,6 +41,11 @@ HEAD = ('<title>Turno</title>\n  <meta name="description" content="Vardiya, izin
         '  <meta name="theme-color" content="#F5EFE6">\n  <link rel="icon" type="image/png" href="icons/icon-192.png">\n'
         '  <link rel="apple-touch-icon" href="icons/icon-180.png">')
 s = s.replace('<title>Bundled Page</title>', HEAD, 1)
+PRE = ('<style id="t-pre">body,#__bundler_thumbnail{background:#2f3519!important}#__bundler_thumbnail svg{width:92px!important;height:92px!important}'
+       '#__bundler_loading{left:0!important;right:0!important;bottom:72px!important;text-align:center;background:none!important;box-shadow:none!important;color:#e9dfc4!important;font:italic 15px Georgia,serif!important;opacity:.8}</style>\n</head>')
+if 't-pre' not in s: s = s.replace('</head>', PRE, 1)
+s = s.replace('<rect width="100" height="100" fill="#F5EFE6"></rect><rect x="30" y="30" width="40" height="40" fill="#56663A"></rect>', '<circle cx="73" cy="29" r="7" fill="#E68E68"></circle><path d="M26 30h42a4.5 4.5 0 0 1 0 9H52.5v31a5 5 0 0 1-10 0V39H26a4.5 4.5 0 0 1 0-9z" fill="#F5EFE6"></path>', 1)
+s = s.replace('<div id="__bundler_loading">Unpacking...</div>', '<div id="__bundler_loading">Yükleniyor…</div>', 1)
 open(P, 'w', encoding='utf-8').write(s)
 open(os.path.join(ROOT, 'version.json'), 'w').write(json.dumps({'b': BID}) + '\n')
 # doğrulama
