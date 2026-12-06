@@ -88,6 +88,7 @@ Kullanıcının isteği: uygulamalar mağaza uygulaması kadar canlı ve güzel 
 - Hafta şeridi: 7 kapsül; Sabah zeytin, Akşam kiremit, Gece lacivert, H-OFF gri, Y-İZİN canlı kiremit, bugün beyaz + yeşil parlayan çerçeve.
 - Hareket: girişte `tIn`/`tPop` (kademeli gecikme), halka `tRing`, bugün `tGlow`, tüm düğmelerde basınca küçülme. `prefers-reduced-motion` ile kapanır. Animasyonlar satır içi `animation:` ile verilir.
 - Yeni varlık (yazı tipi) eklemek: dosyayı `src/assets/`'e koy, `src/bundle.json`'a uuid ile ekle; `build.py` pakete alır, şablonda uuid ile anılır.
+- Yetkili kullanıcılar (`perm.on`, bağlantıyla giren) yönetici arayüzünü görür; kendi vardiya kartı, hafta şeridi ve bakiye kutuları "Bugün" ekranının üstünde gösterilir (`mgMe`). Kutuya dokununca kendi personel detayı açılır (`pt.goBal`).
 - Henüz eski görünümde: yönetici ekranları, portalın Çizelge / Talepler / Bakiyem sekmeleri. Aynı dile taşınacak.
 
 ## Geçmiş ve raporlar

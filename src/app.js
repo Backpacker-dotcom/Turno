@@ -96,6 +96,7 @@ function normStaff(s){const o=Object.assign({role:'Görev girilmemiş',home:'ort
   if(o.birth&&(!/^\d{4}-\d{2}-\d{2}$/.test(o.birth)||isNaN(Date.parse(o.birth))))o.birth='';
   if(o.exit&&!(o.exit.d&&/^\d{4}-\d{2}-\d{2}$/.test(o.exit.d)))o.exit=null;
   if(!LOC[o.home])o.home='ortunc';
+  if(o.perm&&typeof o.perm==='object')o.perm=Object.assign({},o.perm,{locs:arr(o.perm.locs).filter(L=>LOC[L])});
   o.use=o.use.map(u=>/^[AB]-OFF$/.test(u.note||'')?Object.assign({},u,{note:'E-OFF'}):u).concat(o.debt.filter(u=>u.src!=='Devir').map(u=>Object.assign({},u,{note:'E-OFF'})));o.debt=o.debt.filter(u=>u.src==='Devir');return o;}
 function normDb(d){d=d||{};const o={staff:{},weeks:{},reqs:{},dismissed:{}};
   Object.keys(d.staff||{}).forEach(k=>{if(d.staff[k]&&d.staff[k].name)o.staff[k]=normStaff(Object.assign({id:k},d.staff[k]));});
@@ -943,7 +944,7 @@ class Component extends DCLogic {
           pt.hero={label:isW?'Bugünkü vardiyan':'Bugün',big:isW?h0.short:h0?(OFFT[h0.type]||h0.short):isVis(tv)?'Vardiya yok':'Plan bekleniyor',size:isW?(h0.short.length>5?'46px':'68px'):'38px',isWork:isW,noWork:!isW,loc:isW?(h0.loc2?locLbl(h0):LOC[h0.loc].n):'',
             sub:isW?sa(h0.h)+' · '+h0.shift+(h0.ot>0?' · +'+sa(h0.ot)+' mesai':''):h0?(OFFS[h0.type]||''):isVis(tv)?'Bugün için vardiya atanmadı':'Yönetici planı yayınlayınca burada görünür',
             tmr:'Yarın · '+(h1?(h1.type==='work'?h1.short+(offHome(h1,me.home)?' · '+locLbl(h1):''):(OFFT[h1.type]||h1.short)):isVis(mv)?'vardiya yok':'plan bekleniyor')};
-          pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
+          pt.goBal=MG?()=>this.setState({tab:'personel',staffId:me.id,det:false}):()=>this.setState({pTab:'bakiye',sheet:null});pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
           const cM=C[me.id],yE=entY(me,Math.max(1,cM.years)),fr=Math.max(0,Math.min(1,cM.left/yE));
           pt.yl={v:(cM.left<0?'−':'')+Math.abs(cM.left),c:cM.left<0?'var(--tc)':'var(--ink)',txt:cM.left>0?'kullanılabilir':cM.left<0?'fazla kullanıldı':'kalan izin yok',dash:(fr*163.4).toFixed(1)+' 163.4',ringC:cM.left<0?'var(--tc)':'var(--ol)'};
           pt.fm={v:(cM.net>0.004?'+':cM.net<-0.004?'−':'')+nf(Math.abs(cM.net)),c:sgc(cM.net),txt:cM.net>0.004?'≈ '+gn(cM.net/DAY)+' alacak':cM.net<-0.004?'≈ '+gn(cM.net/DAY)+' borç':'alacak / borç yok',bg:cM.net>0.004?'linear-gradient(140deg,var(--card) 25%,var(--ol-soft))':cM.net<-0.004?'linear-gradient(140deg,var(--card) 25%,var(--tc-soft))':'var(--card)'};}
@@ -1290,7 +1291,7 @@ class Component extends DCLogic {
       searchOpen:st.search!=null,searchQ:st.search||'',openSearch:()=>this.setState({search:''}),closeSearch:()=>this.setState({search:null}),onSearch:e=>this.setState({search:e.target.value}),
       sStaff,sDays,hasS:sStaff.length>0,hasD:sDays.length>0,noAlerts:!alerts.length,sNone:!!sq&&!sStaff.length&&!sDays.length,sEmpty:!sq,
       appInfo:'Turno '+APP_VER+' · '+all.length+' personel kaydı · '+Object.keys(db.weeks).length+' hafta',
-      isTrueOwner:!PP,isMgr:!!MG,canBal:can('bal'),canDet:can('bal')&&!!st.det,canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
+      isTrueOwner:!PP,isMgr:!!MG,mgMe:!!MG&&pt.ok&&!!pt.hero,canBal:can('bal'),canDet:can('bal')&&!!st.det,canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
       mgInfo:MG?'Yetkili kullanıcı · '+(MG.locs||[]).map(L=>LOC[L].s).join(', '):'',
       mailUI:{to:(db.meta||{}).mail||OWNER_MAIL,on:(db.meta||{}).mailOn!==false,tag:(db.meta||{}).mailOn!==false?'Açık':'Kapalı',tg:tgc((db.meta||{}).mailOn!==false?'tag-accent':'tag-neutral'),
         onTo:e=>{const v=e.target.value.trim();this.commit(d=>{d.meta=Object.assign({},d.meta,{mail:v});return d;});},
