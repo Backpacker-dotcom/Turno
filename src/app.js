@@ -294,6 +294,7 @@ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.f
 const mkPin=()=>rnd(24);
 const IOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
 const STANDALONE=()=>{try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}};
+const BUILD='__BUILD__';/* build.py her derlemede içerik özetini yazar; version.json ile karşılaştırılır */
 const isV2=P=>!!(P&&P.p&&!P.t);/* güvenli personel bağlantısı: ekip kodu yok */
 const RULES='{\n  "rules": {\n    "teams": { "$team": { ".read": true, ".write": true } },\n    "pub": { "$k": { ".read": "$k.length >= 20", ".write": "$k.length >= 20" } },\n    "portal": { "$t": { ".read": "$t.length >= 10", ".write": "$t.length >= 10" } }\n  }\n}';
 const cBase=c=>c.url.replace(/\/+$/,'')+'/teams/'+encodeURIComponent(c.team);
@@ -328,6 +329,14 @@ class Component extends DCLogic {
       window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.bip=e;this.forceUpdate();});
       window.addEventListener('appinstalled',()=>{this.bip=null;try{localStorage.setItem('turno.a2hs.v1','1');}catch(e){}this.forceUpdate();});
     }catch(e){}}
+  /* Web / ana ekran uygulaması: yeni sürüm yayınlandıysa kendiliğinden yenile (APK'nın kendi güncelleyicisi var). */
+  checkUpdate(){if(NA()||!/^https?:$/.test(location.protocol)||this.updBusy||BUILD.indexOf('__')===0)return;this.updBusy=true;
+    fetch(new URL('version.json?x='+Date.now(),location.href.split('#')[0]),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!v.b||v.b===BUILD)return;
+      let tried='';try{tried=sessionStorage.getItem('turno.upd')||'';}catch(e){}if(tried===v.b)return;this.updTo=v.b;this.applyUpdate();}).catch(()=>{}).then(()=>{this.updBusy=false;});}
+  applyUpdate(){if(!this.updTo)return;clearTimeout(this.ut);
+    if(this.state.sheet||this.flushing||(!this.portal&&Object.keys(this.pending).length)){this.ut=setTimeout(()=>this.applyUpdate(),15000);return;}
+    try{sessionStorage.setItem('turno.upd',this.updTo);}catch(e){}
+    fetch(location.href.split('#')[0],{cache:'reload'}).catch(()=>{}).then(()=>location.reload());}
   a2hsGo(){const b=this.bip;if(!b)return;try{b.prompt();const done=()=>{this.bip=null;this.forceUpdate();};if(b.userChoice&&b.userChoice.then)b.userChoice.then(done,done);else done();}catch(e){}}
   a2hsClose(){try{localStorage.setItem('turno.a2hs.v1','1');}catch(e){}this.forceUpdate();}
   componentDidMount(){
@@ -337,15 +346,16 @@ class Component extends DCLogic {
     window.onNativeNotif=()=>{this.forceUpdate();this.queueRem();};
     window.onNativeExport=ok=>this.flash(ok?'Dosya kaydedildi':'Kaydedilmedi');
     this.onOnline=()=>{if(this.cfg.on){this.openStream();this.flush();}};
-    this.onVis=()=>{if(document.hidden)return;const t=localIso();if(t!==TODAY){TODAY=t;this.setState({wk:wkStart(t),day:dow(t)});}if(this.cfg.on&&!this.es)this.openStream();this.flush();this.queueRem();this.pollOut();};
+    this.onVis=()=>{if(document.hidden)return;const t=localIso();if(t!==TODAY){TODAY=t;this.setState({wk:wkStart(t),day:dow(t)});}if(this.cfg.on&&!this.es)this.openStream();this.flush();this.queueRem();this.pollOut();this.checkUpdate();};
     window.addEventListener('online',this.onOnline);document.addEventListener('visibilitychange',this.onVis);
     if(!localStorage.getItem(LS_DB))this.persist();
     if(this.cfg.on)this.openStream();
     this.pollT=setInterval(()=>this.pollOut(),40000);
+    setTimeout(()=>this.checkUpdate(),2500);this.updT=setInterval(()=>this.checkUpdate(),600000);
     this.queueRem();
     if(!this.portal&&!NA()&&typeof Notification!=='undefined'&&Notification.permission==='default'){const ask=()=>{try{Notification.requestPermission();}catch(e){}document.removeEventListener('click',ask);};document.addEventListener('click',ask);}
   }
-  componentWillUnmount(){[this.tt,this.pt,this.rt,this.ft,this.mt].forEach(clearTimeout);clearInterval(this.pollT);this.closeStream();window.removeEventListener('online',this.onOnline);document.removeEventListener('visibilitychange',this.onVis);}
+  componentWillUnmount(){[this.tt,this.pt,this.rt,this.ft,this.mt].forEach(clearTimeout);clearInterval(this.pollT);clearInterval(this.updT);clearTimeout(this.ut);this.closeStream();window.removeEventListener('online',this.onOnline);document.removeEventListener('visibilitychange',this.onVis);}
   back(){const st=this.state;if(st.search!=null){this.setState({search:null});return true;}if(st.sheet){this.setState({sheet:null});return true;}if(['rapor','import','ayar'].includes(st.tab)){this.setState({tab:'more'});return true;}if(st.tab==='personel'&&st.staffId){this.setState({staffId:null});return true;}if(st.tab!=='pano'){this.setState({tab:'pano',staffId:null});return true;}return false;}
   flash(t){clearTimeout(this.tt);this.setState({toast:t});this.tt=setTimeout(()=>this.setState({toast:''}),2800);}
   persist(){clearTimeout(this.pt);this.pt=setTimeout(()=>{try{const P=this.portal;if(P&&P.preview)return;localStorage.setItem(P?LS_PDB:LS_DB,JSON.stringify(this.db));localStorage.setItem(P?LS_PEND+'.p':LS_PEND,JSON.stringify(this.pending));}catch(e){}},200);}

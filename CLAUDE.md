@@ -36,7 +36,8 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 
 - Kökte `manifest.webmanifest`, `sw.js`, `icons/` (GitHub Pages bunları `/Turno/` altında sunar). Etiketler `setupPwa()` ile çalışırken eklenir (paketleyici dış `<head>`'i değiştirdiği için statik etiket kalıcı olmaz); APK içinde (`NA()` varken) çalışmaz.
 - Android: manifest + servis çalışanı; `start_url` `./` — bağlantı `localStorage`'dan (`turno.portal.v1`) bulunur, tarayıcıyla depo ortaktır. iOS: manifest **verilmez** (ana ekran uygulamasının deposu ayrı; Safari o anki adresi `#p=…` ile saklar), yalnızca `apple-*` etiketleri.
-- `sw.js`: yalnızca kendi kaynağımız, önce ağ, ağ yoksa son kopya (çevrimdışı açılış). Firebase isteklerine dokunmaz.
+- `sw.js`: yalnızca kendi kaynağımız, önce ağ, ağ yoksa son kopya (çevrimdışı açılış). Sayfa gezinmesi `no-cache` ile sorulur (GitHub Pages `max-age=600` verir). Firebase isteklerine dokunmaz.
+- **Kendiliğinden güncelleme (web / ana ekran):** `build.py` şablonun özetini `BUILD` sabitine ve kökteki `version.json`'a yazar (`src/app.js`'te `__BUILD__` yer tutucusu kalır; `unpack.py` geri çevirir). Uygulama açılışta, öne gelince ve 10 dk'da bir `version.json`'a bakar; farklıysa ve açık form / gönderilmemiş değişiklik yoksa yeniden yüklenir (`checkUpdate`/`applyUpdate`, oturum başına sürüm başına bir deneme). `version.json` her push'ta `index.html` ile birlikte gitmeli. Test: `tools/test/upd_test.py`.
 - Portalda ve yetkili ana ekranında kapatılabilir "ana ekrana ekle" kartı (`a2hs`, `turno.a2hs.v1`); Chrome'da `beforeinstallprompt` ile tek dokunuş.
 - `tools/build.py` dış sayfanın başlığını ve `og:` etiketlerini (WhatsApp önizlemesi) yazar.
 - Simge: zeytin zemin, krem T, kiremit nokta (`icons/`); APK simgesi (`android.yml`, `ic_launcher`) hâlâ eski renklerde.

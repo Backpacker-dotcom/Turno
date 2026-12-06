@@ -16,6 +16,9 @@ shell = open(S('shell.html'), encoding='utf-8').read()
 props = json.load(open(S('settings.json'), encoding='utf-8'))
 props_attr = html.escape(json.dumps(props, ensure_ascii=False, separators=(',', ':')), quote=True).replace('&#x27;', "'")
 tpl = shell.replace('__PROPS__', props_attr, 1).replace('__APP_JS__', open(S('app.js'), encoding='utf-8').read(), 1)
+import hashlib
+BID = hashlib.sha1(tpl.encode('utf-8')).hexdigest()[:12]
+tpl = tpl.replace('__BUILD__', BID)
 a, b = span('__bundler/template'); old_tpl = json.loads(s[a:b])
 if tpl != old_tpl:
     s = s[:a] + enc_json(tpl) + s[b:]
@@ -39,6 +42,7 @@ HEAD = ('<title>Turno</title>\n  <meta name="description" content="Vardiya, izin
         '  <link rel="apple-touch-icon" href="icons/icon-180.png">')
 s = s.replace('<title>Bundled Page</title>', HEAD, 1)
 open(P, 'w', encoding='utf-8').write(s)
+open(os.path.join(ROOT, 'version.json'), 'w').write(json.dumps({'b': BID}) + '\n')
 # doğrulama
 a, b = span('__bundler/template'); assert json.loads(s[a:b]) == tpl, 'şablon doğrulanamadı'
-print('index.html hazır ·', len(s.encode()), 'bayt ·', 'şablon değişti' if tpl != old_tpl else 'şablon aynı', '·', 'varlık değişti' if changed else 'varlıklar aynı')
+print('sürüm', BID, '·', 'index.html hazır ·', len(s.encode()), 'bayt ·', 'şablon değişti' if tpl != old_tpl else 'şablon aynı', '·', 'varlık değişti' if changed else 'varlıklar aynı')

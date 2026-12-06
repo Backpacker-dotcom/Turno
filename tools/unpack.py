@@ -13,7 +13,7 @@ js_a = m.end(); js_b = tpl.find('</script>', js_a)
 shell = tpl[:m.start(2)] + '__PROPS__' + tpl[m.end(2):js_a] + '__APP_JS__' + tpl[js_b:]
 S = lambda p: os.path.join(ROOT, 'src', p)
 open(S('shell.html'), 'w', encoding='utf-8').write(shell)
-open(S('app.js'), 'w', encoding='utf-8').write(tpl[js_a:js_b])
+open(S('app.js'), 'w', encoding='utf-8').write(re.sub(r"const BUILD='[0-9a-f]{12}'", "const BUILD='__BUILD__'", tpl[js_a:js_b]))
 json.dump(props, open(S('settings.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 ext = {e['uuid']: e['id'] for e in json.loads(blk('__bundler/ext_resources'))}
 names = {}
