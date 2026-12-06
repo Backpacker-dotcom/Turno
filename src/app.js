@@ -486,14 +486,16 @@ class Component extends DCLogic {
       this.dl(u,name);window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');this.flash('PDF indirildi · WhatsApp’ta sohbete ekleyin');
     }catch(e){this.flash('PDF oluşturulamadı');}}
   buildReport(C,E,VW,all){
-    const st=this.state,rp=st.rp,staff=all.filter(s=>s.status!=='left');
+    const st=this.state,rp=st.rp;const Y0=+TODAY.slice(0,4)-1,wks0=Object.keys(this.db.weeks).sort()[0],one0=all.find(s=>s.id===rp.who),A0=one0?one0.start:(wks0&&wks0<TODAY?wks0:TODAY.slice(0,4)+'-01-01');
     const CUR=wkStart(TODAY),NXT=addD(CUR,7),mS=TODAY.slice(0,8)+'01',mE=addD(addM(mS,1),-1),pS=addM(mS,-1),pE=addD(mS,-1);
     const per={hafta:[CUR,addD(CUR,6),'Haftalık · '+wkLabel(CUR)],sonraki:[NXT,addD(NXT,6),'Haftalık · '+wkLabel(NXT)],ay:[mS,mE,'Aylık · '+MONL[+mS.slice(5,7)-1]+' '+mS.slice(0,4)],gecenay:[pS,pE,'Aylık · '+MONL[+pS.slice(5,7)-1]+' '+pS.slice(0,4)],
-      yil:[TODAY.slice(0,4)+'-01-01',TODAY,'Yıllık · '+TODAY.slice(0,4)+' (bugüne kadar)'],
-      ozel:(()=>{let f=rp.from||CUR,e=rp.to||addD(CUR,6);if(e<f){const x=f;f=e;e=x;}if(diff(e,f)>365)e=addD(f,365);return [f,e,'Özel · '+fd(f)+' – '+fd(e)];})()}[rp.per];
+      yil:[TODAY.slice(0,4)+'-01-01',TODAY,'Yıllık · '+TODAY.slice(0,4)+' (bugüne kadar)'],gecenyil:[Y0+'-01-01',Y0+'-12-31','Yıllık · '+Y0],tum:[A0,TODAY,(one0?'İşe girişten beri · ':'Tüm kayıtlar · ')+fd(A0)+' – bugün'],
+      ozel:(()=>{let f=rp.from||CUR,e=rp.to||addD(CUR,6);if(e<f){const x=f;f=e;e=x;}if(diff(e,f)>1100)e=addD(f,1100);return [f,e,'Özel · '+fd(f)+' – '+fd(e)];})()}[rp.per];
     const [a,b,perTxt]=per;const inR=d=>d>=a&&d<=b;
     const cellAt=(id,d)=>{const v=VW(wkStart(d)),x=v.cells[id],c=x?x[dow(d)]:null;return c&&c.type!=='pre'&&c.type!=='empty'?c:null;};
     const one=all.find(s=>s.id===rp.who);
+    const emp=(s,d)=>s.start<=d&&!(s.status==='left'&&s.exit&&s.exit.d<d);
+    const staff=all.filter(s=>s.start<=b&&!(s.status==='left'&&s.exit&&s.exit.d<a));
     const list=one?[one]:staff.filter(s=>rp.who==='all'||rp.who==='loc:'+s.home);
     const scope=one?one.name:rp.who==='all'?'Tüm personel':LOC[rp.who.slice(4)].n;
     const days=[];for(let d=a;d<=b;d=addD(d,1))days.push({d,i:dow(d)});
@@ -545,13 +547,15 @@ class Component extends DCLogic {
         rows=X.sort((x,y)=>-byD(x,y));
         {const tot=c.left+c.net/DAY;summary=[{k:tot<-0.05?'Genel · izin borcu':'Genel · izin hakkı',v:(tot>0.05?'+':tot<-0.05?'−':'')+gn(tot)},{k:'Yıllık izin',v:c.left>0?c.left+' gün var':c.left<0?gn(c.left)+' fazla kullanıldı':'Kalan yok'},{k:'Fazla mesai izni',v:sg(c.net)},{k:'Dönemde yıllık izin',v:sum(e.yl.filter(y=>inR(y.d)),y=>y.days)+' gün'},{k:'Dönemde E-OFF',v:e.use.filter(u=>inR(u.d)&&u.note==='E-OFF').length+' gün'},{k:'Dönemde raporlu',v:c.rapD.filter(inR).length+' gün'}];}
         note='Artı (+) izin hakkı, eksi (−) izin borcu demektir · 1 gün = 7,5 sa · raporlu günler izinden düşmez. '+note;}
-      else{cols=['Yıllık izin','Fazla mesai izni','Genel ≈ gün','Kull. hafta tatili','Raporlu'];
-        rows=list.map(s=>{const c=C[s.id],hn=c.hw.filter(h=>inR(h.d)).length,rn=c.rapD.filter(inR).length;return {title:s.name,sub:sub(s),vals:[c.left+' gün',sg(c.net),(t=>(t>0.05?'+':t<-0.05?'−':'')+gn(t))(c.left+c.net/DAY),hn?hn+' gün':'—',rn?rn+' gün':'—'],hi:[c.left<0,c.net<0,c.left+c.net/DAY<0,hn>0,0]};});
+      else{cols=['Dönemde Y-İZİN','Dönemde E-OFF','Yıllık izin kalan','Fazla mesai izni','Genel ≈ gün','Kull. hafta tatili','Raporlu'];
+        rows=list.map(s=>{const c=C[s.id],hn=c.hw.filter(h=>inR(h.d)).length,rn=c.rapD.filter(inR).length;return {title:s.name,sub:sub(s),vals:[(n=>n?n+' gün':'—')(sum(E[s.id].yl.filter(y=>inR(y.d)),y=>y.days)),(n=>n?n+' gün':'—')(E[s.id].use.filter(u=>inR(u.d)&&u.note==='E-OFF').length),c.left+' gün',sg(c.net),(t=>(t>0.05?'+':t<-0.05?'−':'')+gn(t))(c.left+c.net/DAY),hn?hn+' gün':'—',rn?rn+' gün':'—'],hi:[0,0,c.left<0,c.net<0,c.left+c.net/DAY<0,hn>0,0]};});
         note='Artı (+) izin hakkı, eksi (−) izin borcu demektir · 1 gün = 7,5 sa · raporlu günler izinden düşmez. '+note;
         summary=[{k:'Personel',v:list.length},{k:'Dönemde yıllık izin',v:sum(list,s=>sum(E[s.id].yl.filter(y=>inR(y.d)),y=>y.days))+' gün'},{k:'Kalan yıllık · toplam',v:sum(list,s=>C[s.id].left)+' gün'},{k:'Dönemde raporlu',v:sum(list,s=>C[s.id].rapD.filter(inR).length)+' gün'},{k:'Deneme süresinde',v:list.filter(s=>C[s.id].inProb).length+' kişi'}];}
     }
     const sections=[],INKH='#201e1d',NEU='#7d7979';
-    const bars=its=>{const mx=Math.max(1,...its.map(o=>o.n));return its.map(o=>Object.assign({w:Math.max(2,Math.round(100*o.n/mx))+'%'},o));};
+    const OLV='#56663A',SBG={'#201e1d':'var(--color-text)','#7d7979':'var(--muted)','#ae1800':'var(--tc)','#56663A':'var(--ol)'};
+    const bars=its=>{const mx=Math.max(1,...its.map(o=>o.n));return its.map(o=>Object.assign({w:Math.max(2,Math.round(100*o.n/mx))+'%',sbg:SBG[o.bg]||o.bg},o));};
+    const long=days.length>62,bk=d=>long?d.slice(0,7):wkStart(d),bkL=k=>long?MON[+k.slice(5,7)-1]+' '+k.slice(0,4):wkShort(k),bkTxt=long?'aylara göre':'haftalara göre';
     const sec=(title,sub,o)=>sections.push(Object.assign({title,sub:sub||'',bars:[],days:[]},o));
     const ppl=one?[one]:list,wcs=[];ppl.forEach(s=>days.forEach(x=>{const c=cellAt(s.id,x.d);if(c)wcs.push({s,d:x.d,c});}));
     const work=wcs.filter(o=>o.c.type==='work'),rest=wcs.filter(o=>o.c.type!=='work');
@@ -570,21 +574,40 @@ class Component extends DCLogic {
         if(pp.length>1)sec('Kişi başı net saat','Ortalama '+sa(sum(pp,o=>o.n)/pp.length),{bars:bars(pp)});}
     }
     if(K==='mesai'){
-      if(!one){const pp=list.map(s=>{const h=sum(E[s.id].fm.filter(r=>inR(r.d)),r=>r.h);return {label:s.name,n:h,v:'+'+sa(h),bg:'#ae1800',fg:'#fff'};}).filter(o=>o.n>0).sort((x,y)=>y.n-x.n).slice(0,12);
+      if(!one){const pp=list.map(s=>{const h=sum(E[s.id].fm.filter(r=>inR(r.d)),r=>r.h);return {label:s.name,n:h,v:'+'+sa(h),bg:OLV,fg:'#fff'};}).filter(o=>o.n>0).sort((x,y)=>y.n-x.n).slice(0,12);
         if(pp.length)sec('Dönemde en çok fazla mesai',pp.length+' kişi',{bars:bars(pp)});
         const lg={};list.forEach(s=>{const k=s.home;lg[k]=lg[k]||{a:0,b:0};lg[k].a+=C[s.id].alacak;lg[k].b+=C[s.id].borc;});
         const lk=Object.keys(lg).filter(k=>lg[k].a||lg[k].b);
         if(lk.length)sec('Lokasyona göre bakiye','Alacak / borç',{bars:bars(lk.map(k=>({label:LOC[k].n,n:lg[k].a,v:sa(lg[k].a)+' alacak · '+neg(lg[k].b)+' borç',bg:INKH,fg:'#fff'})))});}
       else{const wk={};E[one.id].fm.filter(r=>inR(r.d)).forEach(r=>{const w=wkStart(r.d);wk[w]=(wk[w]||0)+r.h;});const wl=Object.keys(wk).sort();
-        if(wl.length)sec('Haftalara göre fazla mesai',wl.length+' hafta',{bars:bars(wl.map(w=>({label:wkShort(w),n:wk[w],v:'+'+sa(wk[w]),bg:'#ae1800',fg:'#fff'})))});}
+        if(wl.length)sec('Haftalara göre fazla mesai',wl.length+' hafta',{bars:bars(wl.map(w=>({label:wkShort(w),n:wk[w],v:'+'+sa(wk[w]),bg:OLV,fg:'#fff'})))});}
     }
     if(K==='izin'){
       const rg=grp(rest,o=>o.c.short),rk=Object.keys(rg).sort((x,y)=>rg[y].n-rg[x].n);
       if(rk.length)sec('Dönemde izin türleri',rest.length+' gün',{bars:bars(rk.map(k=>({label:k,n:rg[k].n,v:rg[k].n+' gün',bg:NEU,fg:'#fff'})))});
       if(!one){const pp=list.map(s=>({label:s.name,n:Math.max(0,C[s.id].left),v:C[s.id].left+' gün kaldı',bg:INKH,fg:'#fff'})).sort((x,y)=>y.n-x.n);
-        if(pp.length)sec('Kalan yıllık izin','Çoktan aza',{bars:bars(pp)});}
+        if(pp.length)sec('Kalan yıllık izin','Çoktan aza',{bars:bars(pp)});
+        const ng=list.map(s=>({label:s.name,n:-(C[s.id].left+C[s.id].net/DAY)})).filter(o=>o.n>0.05).sort((x,y)=>y.n-x.n).map(o=>Object.assign(o,{v:'−'+gn(o.n),bg:'#ae1800',fg:'#fff'}));
+        if(ng.length)sec('Ekside olanlar','Yıllık izin + fazla mesai, gün',{bars:bars(ng)});}
+      const ym={};list.forEach(s=>E[s.id].yl.filter(y=>inR(y.d)&&y.days).forEach(y=>{const k=bk(y.d);ym[k]=(ym[k]||0)+y.days;}));const yk=Object.keys(ym).sort();
+      if(yk.length)sec('Yıllık izin kullanımı',bkTxt,{bars:bars(yk.map(k=>({label:bkL(k),n:ym[k],v:ym[k]+' gün',bg:OLV,fg:'#fff'})))});
+      const em={};list.forEach(s=>E[s.id].use.filter(u=>inR(u.d)&&u.note==='E-OFF').forEach(u=>{const k=bk(u.d);em[k]=(em[k]||0)+1;}));const ek=Object.keys(em).sort();
+      if(ek.length)sec('E-OFF kullanımı',bkTxt,{bars:bars(ek.map(k=>({label:bkL(k),n:em[k],v:em[k]+' gün',bg:NEU,fg:'#fff'})))});
     }
-    const kindTxt={vardiya:'Vardiya çizelgesi',mesai:'Fazla mesai',izin:'İzin durumu'}[K];
+    if(K==='kadro'){
+      const B={},BS={};work.forEach(o=>{const k=bk(o.d);(B[k]=B[k]||new Set()).add(o.s.id);});
+      days.forEach(x=>{const k=bk(x.d);if(!BS[k])BS[k]=x.d;});
+      const ks=Object.keys(BS).sort(),cnt=k=>B[k]?B[k].size:0,byL=k=>Object.keys(LOC).map(L=>({L,n:list.filter(s=>B[k]&&B[k].has(s.id)&&s.home===L).length})).filter(o=>o.n).map(o=>LOC[o.L].s+' '+o.n).join(' · ');
+      const its=ks.map(k=>{const n=cnt(k);if(n)return {label:bkL(k),n,v:n+' kişi'+(one?'':' · '+byL(k)),bg:OLV,fg:'#fff'};const e=list.filter(s=>emp(s,BS[k]>TODAY?TODAY:BS[k])).length;return {label:bkL(k),n:e,v:e+' kişi kadroda · çizelge yok',bg:NEU,fg:'#fff'};});
+      if(its.length&&!one)sec('Çalışan sayısı',bkTxt,{bars:bars(its)});
+      const eA=list.filter(s=>emp(s,a)).length,eB=list.filter(s=>emp(s,b>TODAY?TODAY:b)).length,inn=list.filter(s=>inR(s.start)),out=list.filter(s=>s.status==='left'&&s.exit&&inR(s.exit.d));
+      const mxk=ks.slice().sort((x,y)=>cnt(y)-cnt(x))[0];
+      summary=[{k:'Dönem başı kadro',v:eA+' kişi'},{k:'Dönem sonu kadro',v:eB+' kişi'},{k:'İşe giren',v:inn.length+' kişi'},{k:'Ayrılan',v:out.length+' kişi'}].concat(mxk&&cnt(mxk)?[{k:'En kalabalık · '+bkL(mxk),v:cnt(mxk)+' kişi'}]:[]);
+      cols=['Giriş','Çıkış','Çalışılan gün','İzin / OFF','Durum'];
+      rows=list.map(s=>{const wd=work.filter(o=>o.s===s).length,rd=rest.filter(o=>o.s===s).length,lf=s.status==='left';return {d:s.start,title:s.name,sub:sub(s),vals:[fd(s.start),lf&&s.exit?fd(s.exit.d):'—',wd?wd+' gün':'—',rd?rd+' gün':'—',lf?'Ayrıldı'+(s.exit&&s.exit.reason?' · '+s.exit.reason:''):'Çalışıyor'],hi:[inR(s.start),lf&&s.exit&&inR(s.exit.d),0,0,lf]};});
+      note='Çalışan sayısı: o dönemde çizelgede en az bir vardiyası olan kişiler. Ayrılan personel dahildir. '+note;
+    }
+    const kindTxt={vardiya:'Vardiya çizelgesi',mesai:'Fazla mesai',izin:'İzin durumu',kadro:'Kadro'}[K];
     const slug=x=>norm(x).replace(/Ç/g,'C').replace(/Ğ/g,'G').replace(/Ö/g,'O').replace(/Ş/g,'S').replace(/Ü/g,'U').replace(/[^A-Z0-9]+/g,'-').toLowerCase().replace(/^-|-$/g,'');
     return {warns,hasWarns:warns.length>0,title:kindTxt+' · '+scope,perTxt,note,summary,cols,
       sections,rows:rows.map(r=>Object.assign({},r,{cells:r.vals.map((v,i)=>{const key=r.keys&&r.keys[i],hi=!!(r.hi&&r.hi[i]);if(key){const k=SHC(key);return {k:cols[i],v:String(v),key,hi,hx:k,bg:k.bg,c:k.fg,kc:k.fg};}return {k:cols[i],v:String(v),key:null,hi,bg:'var(--color-bg)',c:hi?RED:INK,kc:'var(--color-neutral-700)'};})})),
@@ -833,10 +856,11 @@ class Component extends DCLogic {
       shareLabel:cur&&cur.pin?'Bağlantıyı paylaş':'Bağlantı oluştur',share:()=>cur&&this.staffLink(cur.id),renew:()=>cur&&this.staffLink(cur.id,true)};
     const locTabs=[['all','Tümü'],['ortunc','Ortunç'],['elia','Elia'],['spa','Spa']].map(([k,l])=>Object.assign({label:l,go:()=>this.setState({loc:k})},seg(st.loc===k)));
     const wk=st.wk,WD=wkDates(wk),V=VW(wk),isPlan=V.kind!=='import',day=Math.min(6,Math.max(0,st.day));
+    const wstaff=all.filter(s=>s.status!=='left'||(s.exit&&s.exit.d>=WD[0]&&s.start<=WD[6]));
     const VS={};
     const preC=(s,i)=>s.start&&WD[i]<s.start?Object.assign({},PRE,{loc:s.home}):null;
-    if(isPlan)staff.forEach(s=>{if(s.start&&s.start>WD[6])return;VS[s.id]=(V.cells[s.id]||Array(7).fill(null)).map((c,i)=>preC(s,i)||c||Object.assign({},EMPTYC,{loc:s.home}));});
-    else staff.forEach(s=>{if(V.cells[s.id])VS[s.id]=V.cells[s.id].map(c=>c||Object.assign({},EMPTYC,{loc:s.home}));});
+    if(isPlan)wstaff.forEach(s=>{if(s.start&&s.start>WD[6])return;VS[s.id]=(V.cells[s.id]||Array(7).fill(null)).map((c,i)=>preC(s,i)||c||Object.assign({},EMPTYC,{loc:s.home}));});
+    else wstaff.forEach(s=>{if(V.cells[s.id])VS[s.id]=V.cells[s.id].map(c=>c||Object.assign({},EMPTYC,{loc:s.home}));});
     const showGrid=V.kind!=='none'||wk>=CUR||!!st.forcePlan[wk];
     const pv=VW(addD(wk,-7)),noPrev=!Object.keys(pv.cells).length;
     const rowGo=id=>()=>this.openCell(id,day);
@@ -845,30 +869,33 @@ class Component extends DCLogic {
     const dayGroups=[];
     if(showGrid)locs.forEach(L=>{
       const pre=st.loc==='all'?LOC[L].s+' · ':'';
-      const working=staff.filter(s=>VS[s.id]).map(s=>({s,c:VS[s.id][day]})).filter(x=>atL(x.c,L)&&!x.c.gor);
+      const working=wstaff.filter(s=>VS[s.id]).map(s=>({s,c:VS[s.id][day]})).filter(x=>atL(x.c,L)&&!x.c.gor);
       LOC[L].sh.forEach(sh=>{const rows=working.filter(x=>L==='spa'||x.c.shift===sh).sort((a,b)=>a.c.s-b.c.s);
         dayGroups.push({title:pre+sh,sub:SH_H[sh]+' · '+rows.length+' kişi'+(rows.length<MIN[L]?' · en az '+MIN[L]+' gerekli':''),low:rows.length<MIN[L],empty:!rows.length,canAdd:isPlan,add:()=>this.openAssign(L,sh,day),rows:rows.map(({s,c})=>{const adj=s.adj[WD[day]]||0;const k=SHC(c.short);return {name:s.name,role:s.role,time:partT(c,L),tbg:k.bg,tfg:k.fg,moved:L!==s.home||!!c.loc2,movedTxt:c.loc2?'Gün içinde: '+LOC[c.loc].s+' '+c.p1+' · '+LOC[c.loc2].s+' '+c.p2:LOC[s.home].s+' → '+LOC[c.loc].s,ot:c.ot>0,otTxt:'+'+sa(c.ot)+' mesai',adj:!!adj,adjTxt:(adj>0?'+':'−')+sa(Math.abs(adj))+' manuel',open:rowGo(s.id),sid:s.id};})});});
-      const off=staff.filter(s=>s.home===L&&VS[s.id]&&!['work','empty','pre'].includes(VS[s.id][day].type));
+      const off=wstaff.filter(s=>s.home===L&&VS[s.id]&&!['work','empty','pre'].includes(VS[s.id][day].type));
       if(off.length)dayGroups.push({title:pre+'İzinli / OFF',sub:off.length+' kişi',empty:false,rows:off.map(s=>{const c=VS[s.id][day];return {name:s.name,role:c.desc,time:c.short,moved:false,ot:false,adj:false,open:rowGo(s.id),sid:s.id};})});
-      const gorL=staff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].gor);
+      const gorL=wstaff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].gor);
       if(gorL.length)dayGroups.push({title:pre+'Görevli · otel dışında',sub:gorL.length+' kişi · kadroya sayılmaz',empty:false,rows:gorL.map(s=>{const c=VS[s.id][day];return {name:s.name,role:c.note||s.role,time:c.short,tbg:'var(--tc)',tfg:'var(--on-tc)',moved:false,ot:c.ot>0,otTxt:'+'+sa(c.ot)+' mesai',adj:false,open:rowGo(s.id),sid:s.id};})});
-      const away=staff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].type==='work'&&!VS[s.id][day].gor&&!atL(VS[s.id][day],L));
+      const away=wstaff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].type==='work'&&!VS[s.id][day].gor&&!atL(VS[s.id][day],L));
       if(away.length)dayGroups.push({title:pre+'Başka lokasyonda',sub:away.length+' kişi',empty:false,rows:away.map(s=>{const c=VS[s.id][day];return {name:s.name,role:s.role,time:c.short,moved:true,movedTxt:LOC[L].s+' → '+locLbl(c),ot:false,adj:false,open:rowGo(s.id),sid:s.id};})});
-      const una=isPlan?staff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].type==='empty'):[];
+      const una=isPlan?wstaff.filter(s=>s.home===L&&VS[s.id]&&VS[s.id][day].type==='empty'):[];
       if(una.length)dayGroups.push({title:pre+'Atanmamış',sub:una.length+' kişi · dokunarak atayın',empty:false,rows:una.map(s=>({name:s.name,role:s.role,time:'+',moved:false,ot:false,adj:false,open:rowGo(s.id),sid:s.id}))});
     });
     dayGroups.forEach(g=>g.rows.forEach(r=>{if(!r.tbg){r.tbg='transparent';r.tfg='inherit';}const cn=VS[r.sid]&&VS[r.sid][day];r.hasNote=!!(cn&&cn.note&&!cn.gor);const t=reqTxt(r.sid,WD[day]);r.req=!!t;r.reqTxt=t;const pr=pendFor(r.sid,WD[day]);if(pr){r.tbg='var(--tc)';r.tfg='var(--on-tc)';r.time=reqShort(pr);r.open=()=>this.openReqAct(pr.id);}}));
     const dayNotes=reqs.filter(r=>!r.who&&r.kind==='not'&&WD[day]>=r.from&&WD[day]<=r.to&&(st.loc==='all'||!r.loc||r.loc===st.loc)).map(r=>({text:(r.loc?LOC[r.loc].s+' · ':'')+r.text}));
-    staff.forEach(s=>{const c=VS[s.id]&&VS[s.id][day];if(!c||!(c.note||c.gor))return;if(st.loc!=='all'&&s.home!==st.loc&&!atL(c,st.loc))return;dayNotes.push({text:s.name+' · '+(c.gor?'Görevli, otel dışında '+c.short:c.short)+(c.note?' · '+c.note:'')});});
-    const weekRows=staff.filter(s=>VS[s.id]&&(st.loc==='all'||s.home===st.loc||VS[s.id].some(c=>atL(c,st.loc)))).map(s=>{const cs=VS[s.id];const parts=s.name.split(' ');
-      return {name:parts[0]+(parts.length>1?' '+parts[parts.length-1][0]+'.':''),total:(st.loc!=='all'&&s.home!==st.loc?LOC[s.home].s+' · ':'')+sa(sum(cs,c=>c.h))+((n=>n>0?' · +'+nf(n):n<0?' · −'+nf(-n):'')(r2(sum(cs,c=>c.ot||0)-sum(cs,c=>c.type==='work'?c.eks||0:0)))),cells:cs.map((c,i)=>Object.assign(cellView(c,s.home),c.type==='empty'?{l1:'+',l2:''}:{},{go:c.type==='pre'?()=>this.flash('İşe giriş '+fd(s.start)+' · bu gün kapalı'):()=>this.openCell(s.id,i),rq:reqsFor(s.id,WD[i]).length?'var(--tc)':'transparent',ed:c.edited?'var(--ol)':'transparent'},(pr=>pr?{bg:'var(--tc)',fg:'var(--on-tc)',l1:reqShort(pr),l2:'talep',locTxt:'',lb:'transparent',pb:'0',otTxt:'',ob:'transparent',pt:'0',mark:'transparent',otm:'transparent',rq:'var(--on-tc)',go:()=>this.openReqAct(pr.id)}:{})(pendFor(s.id,WD[i])))),open:open(s.id),sid:s.id};});
+    wstaff.forEach(s=>{const c=VS[s.id]&&VS[s.id][day];if(!c||!(c.note||c.gor))return;if(st.loc!=='all'&&s.home!==st.loc&&!atL(c,st.loc))return;dayNotes.push({text:s.name+' · '+(c.gor?'Görevli, otel dışında '+c.short:c.short)+(c.note?' · '+c.note:'')});});
+    const weekRows=wstaff.filter(s=>VS[s.id]&&(st.loc==='all'||s.home===st.loc||VS[s.id].some(c=>atL(c,st.loc)))).map(s=>{const cs=VS[s.id];const parts=s.name.split(' ');
+      return {name:parts[0]+(parts.length>1?' '+parts[parts.length-1][0]+'.':''),total:(s.status==='left'?'Ayrıldı · ':'')+(st.loc!=='all'&&s.home!==st.loc?LOC[s.home].s+' · ':'')+sa(sum(cs,c=>c.h))+((n=>n>0?' · +'+nf(n):n<0?' · −'+nf(-n):'')(r2(sum(cs,c=>c.ot||0)-sum(cs,c=>c.type==='work'?c.eks||0:0)))),cells:cs.map((c,i)=>Object.assign(cellView(c,s.home),c.type==='empty'?{l1:'+',l2:''}:{},{go:c.type==='pre'?()=>this.flash('İşe giriş '+fd(s.start)+' · bu gün kapalı'):()=>this.openCell(s.id,i),rq:reqsFor(s.id,WD[i]).length?'var(--tc)':'transparent',ed:c.edited?'var(--ol)':'transparent'},(pr=>pr?{bg:'var(--tc)',fg:'var(--on-tc)',l1:reqShort(pr),l2:'talep',locTxt:'',lb:'transparent',pb:'0',otTxt:'',ob:'transparent',pt:'0',mark:'transparent',otm:'transparent',rq:'var(--on-tc)',go:()=>this.openReqAct(pr.id)}:{})(pendFor(s.id,WD[i])))),open:open(s.id),sid:s.id};});
     if(PP&&pt.ok){const meId=PP.s,vis=V.kind==='import'||(V.kind==='plan'&&V.pub),noop=()=>{};
       pt.cizHidden=!vis;pt.cizShow=vis;
       const fx=(sid,d)=>sid===meId&&d>TODAY?()=>this.openReqDay(d):noop;
       pt.dayGroups=vis?dayGroups.filter(g=>!/Atanmamış$/.test(g.title)).map(g=>Object.assign({},g,{canAdd:false,rows:g.rows.map(r=>Object.assign({},r,{open:fx(r.sid,WD[day]),rb:r.sid===meId?'var(--ol-soft)':'transparent'}))})):[];
       pt.weekRows=vis?weekRows.slice().sort((a,b)=>(b.sid===meId)-(a.sid===meId)).map(w=>Object.assign({},w,{open:noop,rb:w.sid===meId?'var(--ol-soft)':'transparent',cells:w.cells.map((c,i)=>Object.assign({},c,c.l1==='+'?{l1:'',l2:''}:{},{go:fx(w.sid,WD[i])}))})):[];}
-    const shSeen={};staff.forEach(s=>(VS[s.id]||[]).forEach(c=>{if(c&&c.type==='work')shSeen[c.short]=(shSeen[c.short]||0)+1;}));
+    const shSeen={};wstaff.forEach(s=>(VS[s.id]||[]).forEach(c=>{if(c&&c.type==='work')shSeen[c.short]=(shSeen[c.short]||0)+1;}));
     const shLegend=Object.keys(shSeen).sort((a,b)=>shSeen[b]-shSeen[a]).map(k=>Object.assign({label:k,n:shSeen[k]},SHC(k)));
+    const wWork=wstaff.filter(s=>VS[s.id]&&VS[s.id].some(c=>c&&c.type==='work')),wLeft=wstaff.filter(s=>s.status==='left').length;
+    const wkHead=wWork.length?wWork.length+' kişi '+(wk<CUR?'çalıştı':wk===CUR?'çalışıyor':'planlı')+' · '+Object.keys(LOC).map(L=>LOC[L].s+' '+wWork.filter(s=>s.home===L).length).join(' · ')+(wLeft?' · '+wLeft+' ayrılan dahil':''):wstaff.filter(s=>s.start<=WD[6]).length+' kişi kadroda · bu hafta çizelge yok';
+    if(st.tab==='ciz'&&!cur&&wWork.length)hdr.kicker=isoWeek(wk)+'. hafta · '+wWork.length+' kişi';
     const wkNav={label:wkLabel(wk),sub:(V.kind==='import'?'Yüklendi'+(V.W.file?' · '+V.W.file:''):V.kind==='plan'?'Plan · '+(V.pub?'yayında':'taslak'):'Çizelge yok')+(wk===CUR?' · bu hafta':wk===NXT?' · gelecek hafta':'')};
     const toWk=w=>this.setState({wk:w,day:w===CUR?ti:0});
 
@@ -1089,9 +1116,9 @@ class Component extends DCLogic {
       todayTxt:DNL[ti]+', '+(+TODAY.slice(8))+' '+MONL[+TODAY.slice(5,7)-1]+' '+TODAY.slice(0,4)+' · '+isoWeek(TODAY)+'. hafta',curWkLabel:wkLabel(CUR),
       syncTxt,syncC:bad&&cfg.on?RED:'var(--color-neutral-700)',syncWarn:cfg.on&&bad,gearBg:st.tab==='ayar'?T:'transparent',gearFg:st.tab==='ayar'?BG:T,goAyar:go('ayar'),isAyar:st.tab==='ayar',
       todayIso:TODAY,minFuture:addD(TODAY,1),fileRef:this.fileRef,jsonRef:this.jsonRef,onFile:e=>this.onFile(e),onJson:e=>this.onJson(e),
-      isPlan,showGrid,noGrid:!showGrid,wkLabel:wkLabel(wk),wkNav,wkPrev:()=>toWk(addD(wk,-7)),wkNext:()=>toWk(addD(wk,7)),wkToday:()=>toWk(CUR),
+      isPlan,showGrid,noGrid:!showGrid,wkLabel:wkLabel(wk),wkNav,wkPrev:()=>toWk(addD(wk,-7)),wkNext:()=>toWk(addD(wk,7)),wkToday:()=>toWk(CUR),wkHead,wkIso:wk,onWkJump:e=>{const v=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))this.setState({wk:wkStart(v),day:dow(v)});},
       startPlan:()=>this.setState(s=>({forcePlan:Object.assign({},s.forcePlan,{[wk]:true})})),noPrev,
-      planInfo:{filled:sum(staff,s=>(V.cells[s.id]||[]).filter(Boolean).length),total:staff.length*7,people:staff.filter(s=>(V.cells[s.id]||[]).some(Boolean)).length,tag:V.pub?'Yayında':'Taslak',tg:tgc(V.pub?'tag-neutral':'tag-accent'),tagc:V.pub?'tag-neutral':'tag-accent',pubLabel:V.pub?'Yayında · değişiklikler hanelere işlenir':'Planı yayınla ve hanelere yaz'},
+      planInfo:{filled:sum(wstaff,s=>(V.cells[s.id]||[]).filter(Boolean).length),total:wstaff.length*7,people:wstaff.filter(s=>(V.cells[s.id]||[]).some(Boolean)).length,tag:V.pub?'Yayında':'Taslak',tg:tgc(V.pub?'tag-neutral':'tag-accent'),tagc:V.pub?'tag-neutral':'tag-accent',pubLabel:V.pub?'Yayında · değişiklikler hanelere işlenir':'Planı yayınla ve hanelere yaz'},
       copyPrev:()=>this.copyPrev(wk),clearPlan:()=>this.setPlan(wk,()=>({}),'Plan temizlendi'),
       publishPlan:()=>{if(MG){this.submitPlan(wk);return;}if(V.pub)return;this.commit(d=>{const W=d.weeks[wk]||{src:'plan',cells:{}};W.pub=true;W.src='plan';d.weeks[wk]=W;return d;},'Plan yayınlandı · mesai ve izinler hanelere yazıldı');},
       isAssign,isCell,isNew,isHire,isExit,isPF,asg,cellUI,nw,hire,ex,saveDisabled,saveLabel,
@@ -1106,8 +1133,8 @@ class Component extends DCLogic {
       onNName:e=>setF({name:e.target.value}),onNRole:e=>setF({role:e.target.value}),onNAp:e=>setF({ap:e.target.value}),
       isRapor:st.tab==='rapor',goRapor:go('rapor'),R,rpWho:rp.who,onWho:e=>setRp({who:e.target.value}),
       whoOpts:all.map(s=>({id:s.id,name:s.name+(s.status==='left'?' (ayrıldı)':'')})),
-      perOpts:[['hafta','Bu hafta',wkShort(CUR)],['sonraki','Gelecek hafta',wkShort(NXT)],['ay','Bu ay',MONL[+TODAY.slice(5,7)-1]],['gecenay','Geçen ay',MONL[(+TODAY.slice(5,7)+10)%12]],['yil','Bu yıl',TODAY.slice(0,4)],['ozel','Özel aralık',rp.from&&rp.to?fs(rp.from)+' – '+fs(rp.to):'Tarih seçin']].map(([k,l,sb])=>Object.assign({label:l,sub:sb,go:()=>setRp({per:k})},seg(rp.per===k))),
-      kindOpts:[['vardiya','Vardiya'],['mesai','Fazla mesai'],['izin','İzin durumu']].map(([k,l])=>Object.assign({label:l,go:()=>setRp({kind:k})},seg(rp.kind===k))),
+      perOpts:[['hafta','Bu hafta',wkShort(CUR)],['sonraki','Gelecek hafta',wkShort(NXT)],['ay','Bu ay',MONL[+TODAY.slice(5,7)-1]],['gecenay','Geçen ay',MONL[(+TODAY.slice(5,7)+10)%12]],['yil','Bu yıl',TODAY.slice(0,4)],['gecenyil','Geçen yıl',String(+TODAY.slice(0,4)-1)],['tum','Tümü','İlk kayıttan beri'],['ozel','Özel aralık',rp.from&&rp.to?fs(rp.from)+' – '+fs(rp.to):'Tarih seçin']].map(([k,l,sb])=>Object.assign({label:l,sub:sb,go:()=>setRp({per:k})},seg(rp.per===k))),
+      kindOpts:[['vardiya','Vardiya'],['mesai','Mesai'],['izin','İzin'],['kadro','Kadro']].map(([k,l])=>Object.assign({label:l,go:()=>setRp({kind:k})},seg(rp.kind===k))),
       exportPdf:()=>this.exportPdf(),sharePdf:()=>this.sharePdf(),
       rpOzel:rp.per==='ozel',rpFrom:rp.from||CUR,rpTo:rp.to||addD(CUR,6),onFrom:e=>setRp({from:e.target.value,to:rp.to||addD(CUR,6)}),onTo:e=>setRp({to:e.target.value,from:rp.from||CUR}),
       openReport:()=>this.setState(s=>({tab:'rapor',staffId:null,rp:Object.assign({},s.rp,{who:s.staffId})})),

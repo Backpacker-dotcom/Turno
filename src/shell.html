@@ -223,6 +223,10 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
     <button sc-camel-on-click="{{ wkToday }}" style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:4px 8px;border:0;background:none;text-align:center;cursor:pointer"><span style="font:800 15px var(--f)">{{ wkNav.label }}</span><span style="font:500 12px var(--f);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{ wkNav.sub }}</span></button>
     <button sc-camel-on-click="{{ wkNext }}" aria-label="Sonraki hafta" style="height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--chip);cursor:pointer"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
   </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;margin-top:-4px">
+    <span style="font:600 12.5px/1.35 var(--f);color:var(--muted);min-width:0">{{ wkHead }}</span>
+    <label style="display:flex;align-items:center;gap:6px;flex:none;font:600 12px var(--f);color:var(--muted)">Tarihe git<input type="date" value="{{ wkIso }}" sc-camel-on-change="{{ onWkJump }}" style="width:128px;min-height:34px;padding:0 8px;border-radius:10px;font:600 12px var(--f)"></label>
+  </div>
 
   <sc-if value="{{ noGrid }}">
     <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
@@ -808,7 +812,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-heig
       <sc-for list="{{ sec.bars }}" as="b" hint-placeholder-count="0">
         <div style="display:flex;flex-direction:column;gap:4px">
           <div style="display:flex;justify-content:space-between;gap:8px;font:500 13px var(--f)"><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ b.label }}</span><span style="font-variant-numeric:tabular-nums;color:var(--muted);text-align:right">{{ b.v }}</span></div>
-          <div style="height:10px;border-radius:999px;background:var(--chip);overflow:hidden"><div style="height:100%;border-radius:999px;width:{{ b.w }};background:{{ b.bg }}"></div></div>
+          <div style="height:10px;border-radius:999px;background:var(--chip);overflow:hidden"><div style="height:100%;border-radius:999px;width:{{ b.w }};background:{{ b.sbg }}"></div></div>
         </div>
       </sc-for>
       <sc-for list="{{ sec.days }}" as="dy" hint-placeholder-count="0">

@@ -70,6 +70,12 @@ Personel detayı ve portal "Bakiyem": üstte **Genel durum** özeti (`d.ov*`: to
 
 Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` gün/hafta, `loc` filtresi), `talep`, `personel` (+ `staffId` detay), `more` → `rapor` (haftalık/aylık PDF, WhatsApp), `import` (Excel .xlsx, `parseGrid`), `ayar` (bulut, bildirimler, yetkiler, e-posta). Alt sayfalar `sheet`, bildirim `flash()`.
 
+## Geçmiş ve raporlar
+
+- Çizelge haftaya göre kadro kullanır (`wstaff`): o hafta çalışmış, sonradan ayrılmış personel de görünür. Nav altında `wkHead` (kaç kişi çalıştı, lokasyona göre) ve "Tarihe git" (`onWkJump`).
+- Raporlar (`buildReport`): personel listesi döneme göre (`staff` = dönemde kadroda olanlar, ayrılanlar dahil). Dönemler: hafta, sonraki, ay, gecenay, yil, gecenyil, tum (kişi seçiliyse işe girişten beri), ozel (en çok 1100 gün). İçerik: vardiya, mesai, izin, **kadro** (çalışan sayısı hafta/ay bazında, giriş/çıkışlar). 62 günden uzun dönemde gruplama aylık (`bk`).
+- Rapor çubukları: `bg` hex (PDF için), ekranda `sbg` CSS değişkeni (koyu temada görünür olsun diye).
+
 ## Excel içe aktarma
 
 “Günler” satırında Pzt–Paz tarihleri; “Ortunç Otel”/“Elia Otel” blok başlıkları; isim satırında 7 hücre; altındaki görev ve lokasyon satırları okunur. `.xls` desteklenmez.
