@@ -41,7 +41,7 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 - Portalda ve yetkili ana ekranında kapatılabilir "ana ekrana ekle" kartı (`a2hs`, `turno.a2hs.v1`: 1 = kuruldu, 2 = kullanıcı kapattı); Chrome'da `beforeinstallprompt` ile tek dokunuş. Kısayol kaldırılırsa kart geri gelir.
 - **Android açılış anı (kullanıcıyı çok uğraştırdı):** ana ekrana eklenen uygulamada Android, sayfadan önce kısa bir an **kurulum anındaki** simgeyi ve `background_color`'ı gösterir; bunlar telefonda saklanır, manifest değişince Chrome yaklaşık bir gün içinde kendisi yeniler. Hemen değişmesi için kısayol kaldırılıp yeniden eklenir. Bu adım kaldırılamaz, yalnızca simge/renk değiştirilebilir. Simge ya da `background_color` değiştirirken bunu kullanıcıya baştan söyle.
 - `tools/build.py` dış sayfanın başlığını ve `og:` etiketlerini (WhatsApp önizlemesi) yazar.
-- Simge: baykuş (`icons/icon-192/512/180.png`, maskeli `icon-maskable-512.png`, APK ön planı `icon-fg-432.png`); açılış görselinden kırpılıp üretildi. APK simgesi de aynı (`android.yml`: `drawable/ic_launcher.png` + `drawable-anydpi-v26/ic_launcher.xml` uyarlanabilir simge), bildirim simgesi baykuş silüeti.
+- Simge: baykuş. Web/PWA `icons/owl-192/512/180.png` ve maskeli `owl-maskable-512.png` kullanır (**simge değişirse dosya adını da değiştir**: Chrome ve Google'ın WebAPK sunucusu simgeyi adresinden önbelleğe alır). APK `icons/icon-512.png` ve ön plan `icon-fg-432.png` kullanır; açılış görselinden kırpılıp üretildi. APK simgesi de aynı (`android.yml`: `drawable/ic_launcher.png` + `drawable-anydpi-v26/ic_launcher.xml` uyarlanabilir simge), bildirim simgesi baykuş silüeti.
 
 ## Veri ve bulut
 

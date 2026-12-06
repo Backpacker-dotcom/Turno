@@ -40,9 +40,10 @@ if changed:
 # 3) dış sayfa başlığı ve bağlantı önizlemesi (WhatsApp vb.)
 HEAD = ('<title>Turno</title>\n  <meta name="description" content="Vardiya, izin ve talepler">\n'
         '  <meta property="og:title" content="Turno">\n  <meta property="og:description" content="Vardiya, izin ve talepler">\n'
-        '  <meta property="og:image" content="https://backpacker-dotcom.github.io/Turno/icons/icon-512.png">\n'
-        '  <meta name="theme-color" content="#F5EFE6">\n  <link rel="icon" type="image/png" href="icons/icon-192.png">\n'
-        '  <link rel="apple-touch-icon" href="icons/icon-180.png">')
+        '  <meta property="og:image" content="https://backpacker-dotcom.github.io/Turno/icons/owl-512.png">\n'
+        '  <meta name="theme-color" content="#F5EFE6">\n  <link rel="icon" type="image/png" href="icons/owl-192.png">\n'
+        '  <link rel="apple-touch-icon" href="icons/owl-180.png">')
+s = re.sub(r'<title>Turno</title>.*?<link rel="apple-touch-icon" href="[^"]*">', lambda m: HEAD, s, count=1, flags=re.S)
 s = s.replace('<title>Bundled Page</title>', HEAD, 1)
 PRE = ('<style id="t-pre">body,#__bundler_thumbnail{background:#2f3519!important}#__bundler_thumbnail svg{display:none}'
        '#__bundler_loading{opacity:0;z-index:2147483001!important}#__bundler_loading.err{opacity:1;left:16px!important;right:16px!important;bottom:24px!important;background:#1a1d0e!important;color:#f5efe6!important}'

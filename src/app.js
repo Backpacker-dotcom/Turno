@@ -323,7 +323,7 @@ class Component extends DCLogic {
   setupPwa(){try{document.title='Turno';if(NA()||!/^https?:$/.test(location.protocol))return;
       const h=document.head,add=(tag,at)=>{const e=document.createElement(tag);Object.keys(at).forEach(k=>e.setAttribute(k,at[k]));h.appendChild(e);},base=location.origin+location.pathname.replace(/[^/]*$/,'');
       add('meta',{name:'theme-color',content:'#F5EFE6',media:'(prefers-color-scheme: light)'});add('meta',{name:'theme-color',content:'#1A1918',media:'(prefers-color-scheme: dark)'});
-      add('link',{rel:'icon',type:'image/png',href:base+'icons/icon-192.png'});add('link',{rel:'apple-touch-icon',href:base+'icons/icon-180.png'});
+      add('link',{rel:'icon',type:'image/png',href:base+'icons/owl-192.png'});add('link',{rel:'apple-touch-icon',href:base+'icons/owl-180.png'});
       add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'Turno'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
       /* iOS ana ekran uygulamasının deposu ayrıdır: bildirim dosyası (start_url) verilmez, böylece bağlantı (#p=…) aynen saklanır. */
       if(!IOS){add('link',{rel:'manifest',href:base+'manifest.webmanifest'});if('serviceWorker' in navigator)navigator.serviceWorker.register(base+'sw.js').catch(()=>{});}
