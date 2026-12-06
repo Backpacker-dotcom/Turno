@@ -58,6 +58,7 @@ const nf=n=>String(Math.round(n*10)/10).replace('.',',');
 const sa=n=>nf(n)+' sa';
 const neg=n=>n>0?'−'+sa(n):'0 sa';
 const sg=n=>n>0.004?'+'+sa(n):n<-0.004?'−'+sa(-n):'0 sa';
+const gn=n=>nf(Math.abs(n))+' gün';
 const sgc=n=>n>0.004?'var(--ol-ink)':n<-0.004?'var(--tc)':'var(--muted)';
 const norm=s=>String(s||'').toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/\s+/g,' ').trim();
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -164,7 +165,7 @@ function calc(s0){
   const next=addM(s.start,12*(y+1));
   const probEnd=addM(s.start,2),probTotal=diff(probEnd,s.start),probLeft=diff(probEnd,TODAY);
   const months=Math.max(0,Math.floor(diff(ref,s.start)/30.44));
-  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),b11:r2(p11-borc),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>h.d.slice(0,7)>=TODAY.slice(0,7)).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
+  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),b11:r2(p11-borc),fmTot:r2(sum(recs,r=>r.h)),bonus:r2(sum(recs,r=>r.c15-r.c11)),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>h.d.slice(0,7)>=TODAY.slice(0,7)).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
 }
 const toRaw=(a,b)=>a+'-'+(b==='00:00'?'24:00':b);
 const tenure=c=>c.years>0?c.years+' yıl '+(c.months-c.years*12)+' ay':c.months+' ay';
@@ -523,7 +524,7 @@ class Component extends DCLogic {
     }
     if(K==='mesai'){
       if(one){const e=E[one.id],c=C[one.id];cols=['Tür','Saat','Durum'];const X=[];
-        e.fm.filter(r=>inR(r.d)).forEach(r=>{const ex=EXP(r.d)<=TODAY;X.push({d:r.d,title:fd(r.d),sub:r.src+(r.note?' · '+r.note:''),vals:['Fazla mesai','+'+sa(r.h),ex?fd(EXP(r.d))+' · 1:1,5’e geçti (×1,5)':'1:1 · '+fd(EXP(r.d))+'’e kadar'],hi:[0,1,ex]});});
+        e.fm.filter(r=>inR(r.d)).forEach(r=>{const ex=EXP(r.d)<=TODAY;X.push({d:r.d,title:fd(r.d),sub:r.src+(r.note?' · '+r.note:''),vals:['Fazla mesai','+'+sa(r.h),ex?fd(EXP(r.d))+' · 1:1,5’e geçti (×1,5)':'1:1 · '+fd(EXP(r.d))+'’e kadar'],hi:[0,0,0]});});
         e.use.filter(u=>inR(u.d)).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:u.src+(u.note?' · '+u.note:''),vals:[u.src==='Erken çıkış'?'Erken çıkış':(u.note||'').startsWith('Eksik')?'Eksik çalışma':'E-OFF','−'+sa(u.h),'1:1,5 → 1:1 → eksi'],hi:[0,0,0]}));
         e.debt.filter(u=>inR(u.d)).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:u.src+(u.note?' · '+u.note:''),vals:['Devir borç','−'+sa(u.h),'1:1 eksi'],hi:[0,1,1]}));
         rows=X.sort((x,y)=>-byD(x,y));
@@ -542,11 +543,11 @@ class Component extends DCLogic {
         c.rapP.filter(p=>inR(p.from)||inR(p.to)).forEach(p=>X.push({d:p.from,title:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),sub:'Raporlu · izinden düşmez',vals:['RAPOR',p.n+' gün',p.src],hi:[0,0,0]}));
         days.forEach(x=>{const cx=cellAt(one.id,x.d);if(cx&&cx.type==='off')X.push({d:x.d,title:fd(x.d),sub:'Haftalık izin',vals:['H-OFF','1 gün','Çizelge'],hi:[0,0,0]});});
         rows=X.sort((x,y)=>-byD(x,y));
-        summary=[{k:'Hak edilen 1:1',v:gun(c.e11)},{k:'Hak edilen 1:1,5',v:gun(c.e15)},{k:'Toplam hak edilen',v:gun(c.e11+c.e15)},{k:'Verilen izin',v:'−'+sa(c.given)},{k:'Kalan saat',v:sa(c.net)},{k:'Yıllık izin kalan',v:c.left+' gün'},{k:'Dönemde raporlu',v:c.rapD.filter(inR).length+' gün'}];
-        note='Fazla mesai alacağı gün olarak gösterilir (1 gün = 7,5 sa). Her E-OFF 7,5 sa düşer: önce 1:1,5 havuzundan, sonra 1:1’den; yetmezse kalan 1:1 havuzuna eksi yazılır. Kullanılmayan hafta tatili (H-OFF) saat havuzlarına eklenmez, bordroda gün olarak ödenir. Raporlu günler hiçbir izinden düşmez. '+note;}
-      else{cols=['Hak edilen 1:1','Hak edilen 1:1,5','Toplam','Verilen izin','Kalan saat','Yıllık kalan','Kull. hafta tatili','Raporlu'];
-        rows=list.map(s=>{const c=C[s.id],hn=c.hw.filter(h=>inR(h.d)).length,rn=c.rapD.filter(inR).length;return {title:s.name,sub:sub(s),vals:[gun(c.e11),gun(c.e15),gun(c.e11+c.e15),c.given?'−'+sa(c.given):'—',sa(c.net),c.left+' gün',hn?hn+' gün':'—',rn?rn+' gün':'—'],hi:[0,c.e15>0,0,0,c.net<0,c.left<0,hn>0,0]};});
-        note='Fazla mesai alacağı gün olarak gösterilir (1 gün = 7,5 sa). Her E-OFF 7,5 sa düşer: önce 1:1,5 havuzundan, sonra 1:1’den; yetmezse kalan 1:1 havuzuna eksi yazılır. Kullanılmayan hafta tatili (H-OFF) saat havuzlarına eklenmez, bordroda gün olarak ödenir. Raporlu günler hiçbir izinden düşmez. '+note;
+        {const tot=c.left+c.net/DAY;summary=[{k:tot<-0.05?'Genel · izin borcu':'Genel · izin hakkı',v:(tot>0.05?'+':tot<-0.05?'−':'')+gn(tot)},{k:'Yıllık izin',v:c.left>0?c.left+' gün var':c.left<0?gn(c.left)+' fazla kullanıldı':'Kalan yok'},{k:'Fazla mesai izni',v:sg(c.net)},{k:'Dönemde yıllık izin',v:sum(e.yl.filter(y=>inR(y.d)),y=>y.days)+' gün'},{k:'Dönemde E-OFF',v:e.use.filter(u=>inR(u.d)&&u.note==='E-OFF').length+' gün'},{k:'Dönemde raporlu',v:c.rapD.filter(inR).length+' gün'}];}
+        note='Artı (+) izin hakkı, eksi (−) izin borcu demektir · 1 gün = 7,5 sa · raporlu günler izinden düşmez. '+note;}
+      else{cols=['Yıllık izin','Fazla mesai izni','Genel ≈ gün','Kull. hafta tatili','Raporlu'];
+        rows=list.map(s=>{const c=C[s.id],hn=c.hw.filter(h=>inR(h.d)).length,rn=c.rapD.filter(inR).length;return {title:s.name,sub:sub(s),vals:[c.left+' gün',sg(c.net),(t=>(t>0.05?'+':t<-0.05?'−':'')+gn(t))(c.left+c.net/DAY),hn?hn+' gün':'—',rn?rn+' gün':'—'],hi:[c.left<0,c.net<0,c.left+c.net/DAY<0,hn>0,0]};});
+        note='Artı (+) izin hakkı, eksi (−) izin borcu demektir · 1 gün = 7,5 sa · raporlu günler izinden düşmez. '+note;
         summary=[{k:'Personel',v:list.length},{k:'Dönemde yıllık izin',v:sum(list,s=>sum(E[s.id].yl.filter(y=>inR(y.d)),y=>y.days))+' gün'},{k:'Kalan yıllık · toplam',v:sum(list,s=>C[s.id].left)+' gün'},{k:'Dönemde raporlu',v:sum(list,s=>C[s.id].rapD.filter(inR).length)+' gün'},{k:'Deneme süresinde',v:list.filter(s=>C[s.id].inProb).length+' kişi'}];}
     }
     const sections=[],INKH='#201e1d',NEU='#7d7979';
@@ -915,6 +916,15 @@ class Component extends DCLogic {
       const snap=isLeft&&cur.exit.snap?Object.assign({},c,cur.exit.snap):c;
       d={av:AV(cur.name),birthF:cur.birth?fd(cur.birth)+(cur.status!=='left'?' · '+(+nextOcc(cur.birth.slice(5)).slice(0,4)-+cur.birth.slice(0,4)-1)+' yaş':''):'Eklenmedi',role:cur.role,locName:LOC[cur.home].n,startF:fd(cur.start),noF:cur.no?'#'+cur.no:'—',tenure:tenure(c),inProb:c.inProb,probLeft:c.probLeft,probPct:c.probPct+'%',probEndF:fd(c.probEnd),probTag:c.notStarted?'Başlamadı · '+fd(cur.start)+' tarihinde başlar':c.inProb?'Devam ediyor':'Tamamlandı',probTagC:c.inProb?'tag-accent':'tag-neutral',
         earned:c.earned,used:c.used,leftA:c.left,leftC:c.left<0?RED:T,
+        ...(()=>{const fg=c.net/DAY,tot=c.left+fg,pos=tot>0.05,ngt=tot<-0.05,got=r2(c.fmTot+c.bonus),pc=(a,b)=>Math.max(0,Math.min(100,b>0?Math.round(a/b*100):(a>0?100:0)))+'%';
+          return {det:!!this.state.det,detTxt:this.state.det?'Ayrıntıları gizle':'Ayrıntıları göster',detRot:this.state.det?'rotate(180deg)':'none',
+            ovSince:fd(cur.start)+' · '+tenure(c),
+            ovHead:pos?'≈ '+gn(tot)+' izin hakkı var':ngt?'≈ '+gn(tot)+' izin borcu var':'Bakiye sıfır',
+            ovSub:pos?'Yıllık izin ve fazla mesai izni birlikte · artıda':ngt?'Hak edilenden fazla izin kullanılmış · ekside':'Ne alacak ne borç var',
+            ovBg:pos?'var(--ol-soft)':ngt?'var(--tc-soft)':'var(--chip)',ovC:pos?'var(--ol-ink)':ngt?'var(--tc-ink)':'var(--muted)',ovDot:pos?'var(--ol)':ngt?'var(--tc)':'var(--muted)',ovUp:!ngt,ovDown:ngt,
+            ovYl:(c.left<0?'−':'')+gn(c.left),ovYlC:sgc(c.left),ovYlTxt:c.left>0?'kullanılabilir':c.left<0?'fazla kullanıldı':'kalan izin yok',ovYlPct:pc(c.used,c.earned),ovYlBar:c.left<0?'var(--tc)':'var(--ol)',ovYlSub:c.earned+' hak · '+c.used+' kullanıldı',
+            ovFm:sg(c.net),ovFmC:sgc(c.net),ovFmTxt:c.net>0.004?'≈ '+gn(fg)+' alacak':c.net<-0.004?'≈ '+gn(fg)+' borç':'alacak / borç yok',ovFmPct:pc(c.given,got),ovFmBar:c.net<-0.004?'var(--tc)':'var(--ol)',ovFmSub:sa(got)+' mesai · '+sa(c.given)+' izin',
+            ovNext:'Sonraki yıllık izin hakkı '+fd(c.next)+' · +'+c.nextEnt+' gün'};})(),
         annualNote:(c.years===0?'Henüz 1 yıl dolmadı. İlk hak ediş ':c.years+' yıl tamamlandı. Sonraki hak ediş ')+fd(c.next)+' · +'+c.nextEnt+' gün ('+c.nextIn+' gün sonra). Kullanılmayan izin devreder. Hafta tatili günleri düşülmez.'+(()=>{const a=ageAt(cur.birth,c.next);return a!=null&&(a<=18||a>=50)?' Yaş kuralı: en az 20 gün.':'';})(),
         hasRap:c.rapN>0,rapN:c.rapN+' gün',rapYear:c.rapYear+' gün',rapRows:c.rapP.slice().reverse().map(p=>({label:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),src:p.src,n:p.n+' gün'})),
         hasHw:c.hw.length>0,hwRows:Object.entries(c.hw.reduce((o,h)=>{(o[h.d.slice(0,7)]=o[h.d.slice(0,7)]||[]).push(h);return o;},{})).sort((a,b)=>a[0]<b[0]?1:-1).map(([m,hs])=>{const paid=m<TODAY.slice(0,7);return {label:MONL[+m.slice(5)-1]+' '+m.slice(0,4),weeks:hs.map(h=>wkShort(h.w)).join(', '),n:hs.length+' gün',tag:paid?'Maaşla ödendi':'Ödenecek',tg:tgc(paid?'tag-neutral':'tag-accent')};}),
@@ -1092,7 +1102,7 @@ class Component extends DCLogic {
       tm,onAsgQ:e=>setF({q:e.target.value}),
       isCarry,carry,openCarry:()=>this.setState({sheet:'carry',form:{type:'alacak',mode:'kalan',d:addD(TODAY,-1),n:7.5,note:''}}),onN:e=>setF({n:e.target.value}),
       onNKalan:e=>setF({kalan:e.target.value}),onNAlacak:e=>setF({alacak:e.target.value}),onNBorc:e=>setF({borc:e.target.value}),
-      openExitCur:()=>cur&&this.openExit(cur.id,''),
+      toggleDet:()=>this.setState({det:!this.state.det}),openExitCur:()=>cur&&this.openExit(cur.id,''),
       onNName:e=>setF({name:e.target.value}),onNRole:e=>setF({role:e.target.value}),onNAp:e=>setF({ap:e.target.value}),
       isRapor:st.tab==='rapor',goRapor:go('rapor'),R,rpWho:rp.who,onWho:e=>setRp({who:e.target.value}),
       whoOpts:all.map(s=>({id:s.id,name:s.name+(s.status==='left'?' (ayrıldı)':'')})),
@@ -1140,7 +1150,7 @@ class Component extends DCLogic {
       searchOpen:st.search!=null,searchQ:st.search||'',openSearch:()=>this.setState({search:''}),closeSearch:()=>this.setState({search:null}),onSearch:e=>this.setState({search:e.target.value}),
       sStaff,sDays,hasS:sStaff.length>0,hasD:sDays.length>0,noAlerts:!alerts.length,sNone:!!sq&&!sStaff.length&&!sDays.length,sEmpty:!sq,
       appInfo:'Turno '+APP_VER+' · '+all.length+' personel kaydı · '+Object.keys(db.weeks).length+' hafta',
-      isTrueOwner:!PP,isMgr:!!MG,canBal:can('bal'),canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
+      isTrueOwner:!PP,isMgr:!!MG,canBal:can('bal'),canDet:can('bal')&&!!st.det,canRep:can('rep'),canPlan:can('plan'),mgExit:()=>this.portalExit(),
       mgInfo:MG?'Yetkili kullanıcı · '+(MG.locs||[]).map(L=>LOC[L].s).join(', '):'',
       mailUI:{to:(db.meta||{}).mail||OWNER_MAIL,on:(db.meta||{}).mailOn!==false,tag:(db.meta||{}).mailOn!==false?'Açık':'Kapalı',tg:tgc((db.meta||{}).mailOn!==false?'tag-accent':'tag-neutral'),
         onTo:e=>{const v=e.target.value.trim();this.commit(d=>{d.meta=Object.assign({},d.meta,{mail:v});return d;});},

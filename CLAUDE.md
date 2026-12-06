@@ -66,6 +66,8 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 
 ## Ekranlar
 
+Personel detayı ve portal "Bakiyem": üstte **Genel durum** özeti (`d.ov*`: toplam ≈ gün = yıllık izin + net saat/7,5; iki kutu; işe girişten beri toplamlar `fmTot`+`bonus`, `given`). Yıllık izin / Raporlu / Saat bakiyesi / Hareketler kartları `st.det` ("Ayrıntıları göster") ile açılır. Sade tut: yeni ayrıntı özet karta değil, ayrıntı bölümüne ya da raporlara eklenir.
+
 Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` gün/hafta, `loc` filtresi), `talep`, `personel` (+ `staffId` detay), `more` → `rapor` (haftalık/aylık PDF, WhatsApp), `import` (Excel .xlsx, `parseGrid`), `ayar` (bulut, bildirimler, yetkiler, e-posta). Alt sayfalar `sheet`, bildirim `flash()`.
 
 ## Excel içe aktarma
