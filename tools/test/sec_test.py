@@ -22,7 +22,7 @@ async def main():
         await M.get_by_text('Personel',exact=True).last.click();await M.wait_for_timeout(500)
         await M.get_by_text('Deniz Aydın').first.click();await M.wait_for_timeout(600)
         await M.get_by_text('Bağlantı oluştur',exact=True).first.click();await M.wait_for_timeout(5000)
-        T=D['teams']['eskikod'];pin=T['staff']['deniz'].get('pin');pub=T['meta']['pub']
+        T=D['teams']['eskikod'];pin=T['staff']['deniz'].get('pin');pub=T['meta']['pub'];pubh=T['meta'].get('pubh')
         print('2 pin uzunluğu:',len(pin or ''),'· portal aynası var:',pin in D.get('portal',{}),'· ayna anahtarları:',sorted(D['portal'][pin].keys()) if pin in D.get('portal',{}) else None)
         mir=json.dumps(D['pub'][pub]);print('  pub aynasında pin sızıyor mu:', any((s.get('pin') or 'x') in mir for s in T['staff'].values() if s.get('pin')), '· fm/izin kaydı var mı:', '"fm"' in mir or '"ap"' in mir)
         # personel v2
@@ -62,7 +62,7 @@ async def main():
         await M.get_by_text('Evet, yenile',exact=True).first.click();await M.wait_for_timeout(7000)
         teams=D['teams'];newT=[k for k in teams if k!='eskikod'];nt=teams[newT[0]] if newT else {}
         print('9 eski ekip:',teams.get('eskikod'),'· yeni kod uzunluğu:',len(newT[0]) if newT else None,'· personel:',len(nt.get('staff',{})),'· talepler taşındı:',len(nt.get('reqs',{})))
-        npin=nt['staff']['deniz']['pin'];print('  eski pin silindi:',pin not in D.get('portal',{}),'· eski pub silindi:',pub not in D.get('pub',{}),'· yeni ayna:',npin in D.get('portal',{}),nt['meta']['pub'] in D.get('pub',{}))
+        npin=nt['staff']['deniz']['pin'];print('  eski pin silindi:',pin not in D.get('portal',{}),'· eski pub silindi:',pub not in D.get('pub',{}),'· eski arşiv silindi:',bool(pubh) and pubh not in D.get('pub',{}),'· yeni arşiv anahtarı:',bool(nt['meta'].get('pubh')) and nt['meta'].get('pubh')!=pubh,'· yeni ayna:',npin in D.get('portal',{}),nt['meta']['pub'] in D.get('pub',{}))
         await S.wait_for_timeout(1500);print('  eski güvenli bağlantı geçersiz:','geçersiz' in await S.inner_text('body'),'· eski tip bağlantı geçersiz:','geçersiz' in await Lg.inner_text('body'))
         cfg=json.loads(await M.evaluate("localStorage.getItem('turno.cfg.v1')"));print('  yönetici yeni koda geçti:',cfg['team']==newT[0],'· hatalar:',M.errs,S.errs,Lg.errs)
         # eski cihaz eski koda bağlanmaya çalışırsa veriyi geri yüklemesin

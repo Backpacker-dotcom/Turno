@@ -297,6 +297,8 @@ const IOS=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.use
 const STANDALONE=()=>{try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}};
 const BUILD='__BUILD__';/* build.py her derlemede içerik özetini yazar; version.json ile karşılaştırılır */
 const isV2=P=>!!(P&&P.p&&!P.t);/* güvenli personel bağlantısı: ekip kodu yok */
+const h32=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+s.length.toString(36);};
+const LS_ARCH='turno.arch.v1',LS_PARCH='turno.parch.v1',ARCH0=k=>({k:k||'',idx:{},staff:{},w:{},got:false});
 const RULES='{\n  "rules": {\n    "teams": { "$team": { ".read": true, ".write": true } },\n    "pub": { "$k": { ".read": "$k.length >= 20", ".write": "$k.length >= 20" } },\n    "portal": { "$t": { ".read": "$t.length >= 10", ".write": "$t.length >= 10" } }\n  }\n}';
 const cBase=c=>c.url.replace(/\/+$/,'')+'/teams/'+encodeURIComponent(c.team);
 const cQ=c=>'.json'+(c.secret?'?auth='+encodeURIComponent(c.secret):'');
@@ -387,10 +389,28 @@ class Component extends DCLogic {
   remoteV2(k,path,data,isPatch){const pv=this.pv,o={x:pv[k]},segs=['x'].concat(path.split('/').filter(Boolean));
     if(isPatch)Object.keys(data||{}).forEach(kk=>setPath(o,segs.concat(kk.split('/')),data[kk]));else setPath(o,segs,data);
     pv[k]=o.x&&typeof o.x==='object'?o.x:null;pv['got_'+k]=true;if(pv.got_pub&&pv.got_me)this.applyV2();}
-  applyV2(){const pv=this.pv,P=this.portal,pub=pv.pub||{},me=pv.me||{};
+  /* ekip çizelgesi arşivi: dizin + ayrılan personel bir kez, haftalar bakıldıkça indirilir; cihazda saklanır (çevrimdışı) */
+  archInit(hk){let A=this.arch;if(!A){const s=loadJ(LS_PARCH,null);A=this.arch=s&&typeof s==='object'&&s.w?Object.assign(ARCH0(s.k),s,{got:false}):ARCH0('');}
+    if(A.k!==(hk||'')){A=this.arch=ARCH0(hk);this.archSave();}
+    if(hk&&!A.got&&!this.archIdxBusy){this.archIdxBusy=true;const u=this.portal.u.replace(/\/+$/,'')+'/pub/'+encodeURIComponent(hk);
+      Promise.all([fetch(u+'/idx.json').then(r=>r.ok?r.json():Promise.reject(r.status)),fetch(u+'/staff.json').then(r=>r.ok?r.json():Promise.reject(r.status))])
+        .then(([idx,stf])=>{if(this.arch.k!==hk)return;this.archIdxErr=false;this.arch.idx=idx&&typeof idx==='object'?idx:{};this.arch.staff=stf&&typeof stf==='object'?stf:{};this.arch.got=true;Object.keys(this.arch.w).forEach(w=>{if(!this.arch.idx[w])delete this.arch.w[w];});this.archSave();this.applyV2();})
+        .catch(()=>{this.archIdxErr=true;this.setState({archT:Date.now()});}).finally(()=>{this.archIdxBusy=false;});}
+    return A;}
+  archSave(){try{const A=this.arch,ks=Object.keys(A.w).sort();while(ks.length>60)delete A.w[ks.shift()];localStorage.setItem(LS_PARCH,JSON.stringify({k:A.k,idx:A.idx,staff:A.staff,w:A.w}));}catch(e){}}
+  /* 'var' | 'yukleniyor' | 'yok' */
+  archNeed(w,minW){const A=this.arch;if(!isV2(this.portal)||!A||!A.k)return 'yok';if(A.w[w])return 'var';if(!A.idx[w]||(minW&&w<minW))return A.got||this.archIdxErr?'yok':'yukleniyor';
+    this.archBusy=this.archBusy||{};if(this.archBusy[w]==='err')return 'yok';
+    if(!this.archBusy[w]){this.archBusy[w]=1;const hk=A.k;fetch(this.portal.u.replace(/\/+$/,'')+'/pub/'+encodeURIComponent(hk)+'/w/'+w+'.json').then(r=>r.ok?r.json():Promise.reject(r.status))
+      .then(d=>{if(this.arch.k!==hk)return;if(d&&d.cells){this.arch.w[w]={src:'plan',pub:true,cells:d.cells};this.archSave();delete this.archBusy[w];this.applyV2();}else{this.archBusy[w]='err';this.setState({archT:Date.now()});}})
+      .catch(()=>{this.archBusy[w]='err';this.setState({archT:Date.now()});setTimeout(()=>{if(this.archBusy&&this.archBusy[w]==='err')delete this.archBusy[w];},20000);});}
+    return 'yukleniyor';}
+  applyV2(){const pv=this.pv,P=this.portal,pub=pv.pub||{},me=pv.me||{},AR=this.archInit(typeof pub.hk==='string'&&pub.hk.length>=20?pub.hk:'');
     const raw={staff:Object.assign({},pub.staff||{}),weeks:{},reqs:Object.assign({},pub.reqs||{}),ev:{}};
     if(me.me&&me.me.name)raw.staff[P.s]=me.me;else delete raw.staff[P.s];
     Object.keys(me.mew||{}).forEach(w=>{raw.weeks[w]={src:'plan',pub:true,cells:{[P.s]:me.mew[w]}};});
+    Object.keys(AR.w).forEach(w=>{const c=Object.assign({},AR.w[w].cells);if((me.mew||{})[w])c[P.s]=me.mew[w];raw.weeks[w]={src:'plan',pub:true,cells:c};});
+    Object.keys(AR.staff||{}).forEach(id=>{if(!raw.staff[id]&&AR.staff[id]&&AR.staff[id].name)raw.staff[id]=AR.staff[id];});
     Object.keys(pub.weeks||{}).forEach(w=>{raw.weeks[w]=pub.weeks[w];});
     const out=me.out||{};Object.keys(out.reqs||{}).forEach(id=>{if(!raw.reqs[id])raw.reqs[id]=out.reqs[id];});Object.keys(out.del||{}).forEach(id=>{delete raw.reqs[id];});
     Object.keys(this.pending).forEach(kk=>setPath(raw,kk.split('/'),this.pending[kk]));
@@ -402,21 +422,30 @@ class Component extends DCLogic {
     const CUR=wkStart(TODAY),lo=addD(CUR,-28),hi=addD(CUR,35),M={},VWc={},VW=w=>VWc[w]||(VWc[w]=weekView(db,w,all));
     const cellOut=c=>!c||!c.raw||c.type==='pre'||c.type==='empty'?null:Object.assign({raw:c.raw,loc:c.loc},c.shOv?{sh:c.shift}:{},c.loc2?{sp:{loc:c.loc2,t:c.at}}:{},c.note?{note:c.note}:{},c.gor?{gor:true}:{});
     const wks=Object.keys(db.weeks).filter(w=>{const v=VW(w);return v.kind==='import'||(v.kind==='plan'&&v.pub);});
-    const st={};all.forEach(s=>{if(s.status==='left'&&!(s.exit&&s.exit.d>=lo))return;st[s.id]={name:s.name,key:s.key||norm(s.name),role:s.role,home:s.home,start:s.start,status:s.status,exit:s.exit||null,no:s.no||null,ord:s.ord||0};});
+    const st={};all.forEach(s=>{if(s.status==='left'&&!(s.exit&&s.exit.d>=lo))return;st[s.id]={name:s.name,key:s.key||norm(s.name),role:s.role,home:s.home,start:s.start,status:s.status,exit:s.exit?{d:s.exit.d}:null,no:s.no||null,ord:s.ord||0};});
     const pw={};wks.filter(w=>w>=lo&&w<=hi).forEach(w=>{const v=VW(w),cells={};Object.keys(v.cells).forEach(id=>{if(st[id])cells[id]=v.cells[id].map(cellOut);});pw[w]={src:'plan',pub:true,cells};});
     const rq={};Object.values(db.reqs).forEach(r=>{if(r.to>=lo&&(!r.who||st[r.who]))rq[r.id]=r;});
     M['pub/'+pubK+'/staff']=st;M['pub/'+pubK+'/weeks']=pw;M['pub/'+pubK+'/reqs']=rq;
+    /* arşiv: −4 haftadan eski ekip çizelgesi ayrı anahtarda (pub/<pubh>), hafta hafta; personel yalnızca baktığı haftayı indirir */
+    const hk=(db.meta||{}).pubh;
+    if(hk){const idx={},hs={};
+      wks.filter(w=>w<lo).forEach(w=>{const v=VW(w),cells={};Object.keys(v.cells).forEach(id=>{const s=db.staff[id];if(!s)return;const row=v.cells[id].map(cellOut);if(!row.some(Boolean))return;cells[id]=row;
+          if(!st[id])hs[id]={name:s.name,key:s.key||norm(s.name),role:s.role,home:s.home,start:s.start,status:s.status,exit:s.exit?{d:s.exit.d}:null,ord:s.ord||0};});
+        if(Object.keys(cells).length){M['pub/'+hk+'/w/'+w]={src:'plan',pub:true,cells};idx[w]=1;}});
+      M['pub/'+hk+'/idx']=idx;M['pub/'+hk+'/staff']=hs;M['pub/'+pubK+'/hk']=hk;}
     all.forEach(s=>{if(!s.pin||s.status==='left')return;const mew={};wks.forEach(w=>{const c=VW(w).cells[s.id];if(c&&(w<lo||w>hi))mew[w]=c.map(cellOut);});M['portal/'+s.pin+'/me']=s;M['portal/'+s.pin+'/mew']=mew;});
     return M;}
   async mirror(){if(!this.canMirror()||this.mirBusy)return;
-    if(!(this.db.meta||{}).pub){if(this.portal)return;this.commit(d=>{d.meta=Object.assign({},d.meta,{pub:rnd(24)});return d;});return;}
+    {const mt=this.db.meta||{};if(!mt.pub||(!mt.pubh&&!this.portal)){if(this.portal)return;this.commit(d=>{const m=d.meta||{};d.meta=Object.assign({},m,m.pub?{}:{pub:rnd(24)},m.pubh?{}:{pubh:rnd(24)});return d;});return;}}
     const M=this.buildMirror();if(!M)return;const prev=this.mirPrev||{},body={},cur={};
-    Object.keys(M).forEach(k=>{const j=JSON.stringify(M[k]);cur[k]=j;if(prev[k]!==j)body[k]=M[k];});
+    /* arşiv haftaları büyük: bu cihaz aynı içeriği daha önce gönderdiyse yeniden göndermez (özetler cihazda saklanır) */
+    const hk=(this.db.meta||{}).pubh||'',ah=loadJ(LS_ARCH,null),aOld=ah&&ah.k===hk?ah.h||{}:{},aNew={},aPre=hk?'pub/'+hk+'/':'';
+    Object.keys(M).forEach(k=>{const j=JSON.stringify(M[k]);cur[k]=j;if(aPre&&k.indexOf(aPre)===0){const h=h32(j);aNew[k]=h;if(aOld[k]===h)return;}if(prev[k]!==j)body[k]=M[k];});
     const now=Array.from(new Set(Object.keys(M).filter(k=>k.indexOf('portal/')===0).map(k=>k.split('/')[1])));
     (loadJ('turno.mir.v1',[])||[]).forEach(p=>{if(now.indexOf(p)<0)body['portal/'+p]=null;});
     if(!Object.keys(body).length)return;this.mirBusy=true;
     try{const c=this.cfg,r=await fetch(c.url.replace(/\/+$/,'')+'/'+cQ(c),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);
-      this.mirPrev=cur;try{localStorage.setItem('turno.mir.v1',JSON.stringify(now));}catch(e){}if(this.state.mirErr)this.setState({mirErr:''});}
+      this.mirPrev=cur;try{localStorage.setItem('turno.mir.v1',JSON.stringify(now));if(hk)localStorage.setItem(LS_ARCH,JSON.stringify({k:hk,h:aNew}));}catch(e){}if(this.state.mirErr)this.setState({mirErr:''});}
     catch(e){const t=/401|403/.test(String(e&&e.message))?'rules':'net';if(this.state.mirErr!==t)this.setState({mirErr:t});clearTimeout(this.mt);this.mt=setTimeout(()=>this.mirror(),60000);}
     finally{this.mirBusy=false;}}
   async pollOut(){if(!this.canMirror()||this.polling||this.state.mirErr==='rules')return;this.polling=true;
@@ -436,13 +465,13 @@ class Component extends DCLogic {
   async rotate(){const c=this.cfg;if(!c.on||this.portal||this.rotating)return;
     if(this.state.mirErr==='rules'){this.flash('Önce veritabanı kuralları güncellenmeli');return;}
     if(Object.keys(this.pending).length){this.flash('Gönderilmeyi bekleyen değişiklik var · birazdan tekrar deneyin');return;}
-    this.rotating=true;const u=c.url.replace(/\/+$/,''),old=this.db,oldPub=(old.meta||{}).pub,oldPins=Object.values(old.staff).map(s=>s.pin).filter(Boolean);
-    const nd=JSON.parse(JSON.stringify(old));Object.values(nd.staff).forEach(s=>{if(s.pin)s.pin=mkPin();});nd.meta=Object.assign({},nd.meta,{pub:rnd(24)});
+    this.rotating=true;const u=c.url.replace(/\/+$/,''),old=this.db,oldPub=(old.meta||{}).pub,oldPubh=(old.meta||{}).pubh,oldPins=Object.values(old.staff).map(s=>s.pin).filter(Boolean);
+    const nd=JSON.parse(JSON.stringify(old));Object.values(nd.staff).forEach(s=>{if(s.pin)s.pin=mkPin();});nd.meta=Object.assign({},nd.meta,{pub:rnd(24),pubh:rnd(24)});
     const nc=Object.assign({},c,{team:rnd(24)});this.closeStream();clearTimeout(this.mt);this.setState({sync:'connecting',rotAsk:false});
     try{let r=await fetch(cBase(nc)+cQ(nc),{method:'PUT',body:JSON.stringify(nd)});if(!r.ok)throw new Error('HTTP '+r.status);
-      const body={['teams/'+c.team]:{moved:Date.now()}};if(oldPub)body['pub/'+oldPub]=null;oldPins.forEach(p=>{body['portal/'+p]=null;});
+      const body={['teams/'+c.team]:{moved:Date.now()}};if(oldPub)body['pub/'+oldPub]=null;if(oldPubh)body['pub/'+oldPubh]=null;oldPins.forEach(p=>{body['portal/'+p]=null;});
       r=await fetch(u+'/'+cQ(c),{method:'PATCH',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);
-      this.mirPrev={};try{localStorage.removeItem('turno.mir.v1');}catch(e){}this.pending={};this.applyDb(normDb(nd));this.saveCfg(Object.assign(nc,{on:true}));
+      this.mirPrev={};try{localStorage.removeItem('turno.mir.v1');localStorage.removeItem(LS_ARCH);}catch(e){}this.pending={};this.applyDb(normDb(nd));this.saveCfg(Object.assign(nc,{on:true}));
       this.setState(s=>({sync:'ok',lastSync:Date.now(),rotDone:true,cfgForm:Object.assign({},s.cfgForm,{team:nc.team})}));this.openStream();this.queueMirror(300);this.flash('Ekip kodu ve tüm bağlantılar yenilendi');}
     catch(e){this.setState({sync:'error',syncErr:errTxt(e)});this.flash('Yenilenemedi · '+errTxt(e));this.openStream();}
     finally{this.rotating=false;}}
@@ -1003,8 +1032,10 @@ class Component extends DCLogic {
     const weekRows=wstaff.filter(s=>VS[s.id]&&(st.loc==='all'||s.home===st.loc||VS[s.id].some(c=>atL(c,st.loc)))).map(s=>{const cs=VS[s.id];const parts=s.name.split(' ');
       return {name:parts[0]+(parts.length>1?' '+parts[parts.length-1][0]+'.':''),total:(s.status==='left'?'Ayrıldı · ':'')+(st.loc!=='all'&&s.home!==st.loc?LOC[s.home].s+' · ':'')+sa(sum(cs,c=>c.h))+((n=>n>0?' · +'+nf(n):n<0?' · −'+nf(-n):'')(r2(sum(cs,c=>c.ot||0)-sum(cs,c=>c.type==='work'?c.eks||0:0)))),cells:cs.map((c,i)=>Object.assign(cellView(c,s.home),c.type==='empty'?{l1:'+',l2:''}:{},{go:c.type==='pre'?()=>this.flash('İşe giriş '+fd(s.start)+' · bu gün kapalı'):()=>this.openCell(s.id,i),rq:reqsFor(s.id,WD[i]).length?'var(--tc)':'transparent',ed:c.edited?'var(--ol)':'transparent'},(pr=>pr?{bg:'var(--tc)',fg:'var(--on-tc)',l1:reqShort(pr),l2:'talep',locTxt:'',lb:'transparent',pb:'0',otTxt:'',ob:'transparent',pt:'0',mark:'transparent',otm:'transparent',rq:'var(--on-tc)',go:()=>this.openReqAct(pr.id)}:{})(pendFor(s.id,WD[i])))),open:open(s.id),sid:s.id};});
     if(PP&&pt.ok){const meId=PP.s,vis=V.kind==='import'||(V.kind==='plan'&&V.pub),noop=()=>{};
-      const ownOnly=isV2(PP)&&wk<CUR&&vis&&Object.keys(db.staff).length>1&&Object.keys(V.cells).every(id=>id===meId);
-      pt.cizHidden=!vis||ownOnly;pt.cizShow=vis&&!ownOnly;pt.cizMsg=ownOnly?'Dört haftadan eski ekip çizelgesi burada gösterilmez. Kendi vardiyaların “Haftam” sekmesinde.':wk<CUR?'Bu hafta için kayıtlı çizelge yok.':'Bu haftanın planı henüz yayınlanmadı.';
+      /* güvenli bağlantıda eski haftanın ekip çizelgesi arşivden gelir; gelene kadar yalnızca kendi kaydı vardır */
+      const AR=this.arch,arOld=isV2(PP)&&wk<CUR&&!(AR&&AR.w[wk]),ownOnly=arOld&&vis&&Object.keys(db.staff).length>1&&Object.keys(V.cells).every(id=>id===meId);
+      const meS=db.staff[meId],arS=pt.tCiz&&(ownOnly||(arOld&&!vis&&AR&&AR.idx[wk]))?this.archNeed(wk,meS&&meS.start?wkStart(meS.start):''):'';
+      pt.cizHidden=!vis||ownOnly;pt.cizShow=vis&&!ownOnly;pt.cizMsg=arS==='yukleniyor'?'Ekip çizelgesi yükleniyor…':ownOnly?'Bu haftanın ekip çizelgesi şu an açılamıyor. Kendi vardiyaların “Haftam” sekmesinde.':wk<CUR?'Bu hafta için kayıtlı çizelge yok.':'Bu haftanın planı henüz yayınlanmadı.';
       const fx=(sid,d)=>sid===meId&&d>TODAY?()=>this.openReqDay(d):noop;
       pt.dayGroups=vis?dayGroups.filter(g=>!/Atanmamış$/.test(g.title)).map(g=>Object.assign({},g,{canAdd:false,rows:g.rows.map(r=>Object.assign({},r,{open:fx(r.sid,WD[day]),rb:r.sid===meId?'var(--ol-soft)':'transparent'}))})):[];
       pt.weekRows=vis?weekRows.slice().sort((a,b)=>(b.sid===meId)-(a.sid===meId)).map(w=>Object.assign({},w,{open:noop,rb:w.sid===meId?'var(--ol-soft)':'transparent',cells:w.cells.map((c,i)=>Object.assign({},c,c.l1==='+'?{l1:'',l2:''}:{},{go:fx(w.sid,WD[i])}))})):[];}
