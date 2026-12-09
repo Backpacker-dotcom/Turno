@@ -73,6 +73,8 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 - Portal linki: `PORTAL_BASE#p=<base64url {u: db url, t: ekip, s: personel id, c: pin, k?}>`. Personel kendi haftasını görür (`pTab:'haftam'`), talep gönderir; portaldan yalnızca `reqs/` ve `ev/` yazılabilir.
 - Personel `perm.on` ve doğru pin'e sahipse **yönetici** sayılır (`this.mg`); `PERMS`: talep onayı, plan hazırlama, onaya gönderme, işe giriş, işten çıkış, mesai/izin kaydı, rapor, bakiye görme. Her işlem `guard(k)` ile denetlenir; `perm.locs` hangi lokasyonları yönetebileceğini sınırlar.
 - Önizleme: `#onizleme` hash'i ya da `portalPreview` ayarı.
+- **Portalda geçmiş (Aralık 2026):** hafta çiplerinin başında `‹ Geçmiş` ve takvim düğmesi (tarihe git) var; personel kendi **işe giriş haftasına** kadar geri gidebilir (`minW`, `pt.weeks` içinde `btn`/`date` öğeleri, `pt.jump`). Kendi eski vardiyaları `portal/<pin>/mew` aynasından gelir. Güvenli (v2) bağlantıda ekip çizelgesi yalnızca `pub` aynasındaki −4…+5 hafta için görünür; daha eski haftada Çizelge sekmesi not gösterir (`ownOnly`, `pt.cizMsg`). Test: `tools/test/hist_test.py`.
+- Test durumu: `upd_test.py` ve `pwa_test.py` eski düğme adlarını aradığı için şu an zaman aşımına düşüyor (bu değişiklikten önce de öyleydi); güncellenmeleri gerek.
 
 ## Ekranlar
 

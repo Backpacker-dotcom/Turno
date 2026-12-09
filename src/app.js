@@ -922,14 +922,21 @@ class Component extends DCLogic {
       if(pt.ok){const pw=st.wk;const ptab=st.pTab||'haftam';
         pt.nav={};['haftam','ciz','talep','bakiye'].forEach(k=>{pt.nav[k]={d:ptab===k?'var(--ol)':'transparent',c:ptab===k?'var(--ol-ink)':'var(--muted)',b:ptab===k?'var(--ol-soft)':'transparent',go:()=>this.setState({pTab:k,sheet:null})};});
         pt.tHaftam=ptab==='haftam';pt.tCiz=ptab==='ciz';pt.tTalep=ptab==='talep';pt.tBakiye=ptab==='bakiye';pt.showWeeks=ptab!=='bakiye';
-        pt.weeks=[[CUR,'Bu hafta'],[NXT,'Gelecek hafta'],[addD(CUR,14),'2 hafta sonra'],[addD(CUR,21),'3 hafta sonra']].map(([w,l])=>({label:l,go:()=>this.setState({wk:w}),bg:pw===w?'var(--ol)':'transparent',fg:pw===w?'var(--on-ol)':'var(--ink)',sh:pw===w?'0 6px 10px -7px rgba(60,70,30,.8)':'inset 0 0 0 1.5px var(--line)'}));
+        /* geçmiş: personel kendi işe giriş haftasına kadar geri gidebilir */
+        const minW0=wkStart(me.start||Object.keys(db.weeks).sort()[0]||CUR),minW=minW0>CUR?CUR:minW0,maxW=addD(CUR,21),isPast=pw<CUR;
+        const wChip=(w,l)=>({btn:true,label:l,go:()=>this.setState({wk:w}),bg:pw===w?'var(--ol)':'transparent',fg:pw===w?'var(--on-ol)':'var(--ink)',sh:pw===w?'0 6px 10px -7px rgba(60,70,30,.8)':'inset 0 0 0 1.5px var(--line)'});
+        const wArrow=(l,w,ok)=>({btn:true,label:l,go:()=>{if(ok)this.setState({wk:w});},bg:'transparent',fg:ok?'var(--ink)':'var(--line)',sh:'inset 0 0 0 1.5px var(--line)'});
+        pt.weeks=(isPast?[wArrow('‹',addD(pw,-7),pw>minW),wChip(pw,pw===addD(CUR,-7)?'Geçen hafta':wkShort(pw)),wArrow('›',addD(pw,7),true),{date:true}]:CUR>minW?[wArrow('‹ Geçmiş',addD(CUR,-7),true),{date:true}]:[]).concat([[CUR,'Bu hafta'],[NXT,'Gelecek hafta'],[addD(CUR,14),'2 hafta sonra'],[addD(CUR,21),'3 hafta sonra']].map(([w,l])=>wChip(w,l)));
+        pt.hasPast=CUR>minW;pt.jumpIso=pw;pt.jumpMin=minW;pt.jumpMax=addD(maxW,6);
+        pt.jump=e=>{const v=e&&e.target?e.target.value:'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;const w=wkStart(v);this.setState({wk:w<minW?minW:w>maxW?maxW:w});};
+        pt.jumpOpen=e=>{try{e.currentTarget.showPicker();}catch(_){}};
         const v=VW(pw),vis=v.kind==='import'||(v.kind==='plan'&&v.pub),cs=v.cells[me.id]||[];
         pt.wkLabel=wkLabel(pw);pt.unpub=!vis;
-        const wcs=vis?cs.filter(c=>c&&c.type==='work'):[];pt.wkSum=vis?(wcs.length?wcs.length+' gün çalışma · '+sa(sum(wcs,c=>c.h)):'Bu hafta vardiya yok'):'Yönetici planı yayınlayınca vardiyaların burada görünür';
+        const wcs=vis?cs.filter(c=>c&&c.type==='work'):[];pt.wkSum=vis?(wcs.length?wcs.length+' gün çalışma · '+sa(sum(wcs,c=>c.h)):'Bu hafta vardiya yok'):isPast?'Bu hafta için kayıtlı çizelge yok':'Yönetici planı yayınlayınca vardiyaların burada görünür';
         pt.days=wkDates(pw).map((d,i)=>{const c=vis?cs[i]:null,on=c&&c.type!=='empty',k=c&&c.type==='work'?SHC(c.short):null;
           const my=reqs.filter(r=>r.who===me.id&&r.kind!=='not'&&d>=r.from&&d<=r.to).sort((a,b)=>(b.at||0)-(a.at||0))[0],pend=my&&my.status==='bekliyor',red=my&&my.status==='red';
           const td=d===TODAY,ps=d<TODAY;
-          return {dn:DNL[i]+(td?' · Bugün':''),dnS:DN[i],num:+d.slice(8),dBg:td?'var(--tc)':'var(--chip)',dFg:td?'var(--on-tc)':ps?'var(--muted)':'var(--ink)',nFg:ps?'var(--muted)':'var(--ink)',rowBg:td?'var(--tc-soft)':'transparent',cur:d>TODAY?'pointer':'default',date:fs(d),mark:'',val:on?c.short:'—',sub:c&&c.type==='work'?LOC[c.loc].s+' · '+sa(c.h):on?(c.desc||''):(vis?'Atanmadı':'Plan yayınlanmadı'),
+          return {dn:DNL[i]+(td?' · Bugün':''),dnS:DN[i],num:+d.slice(8),dBg:td?'var(--tc)':'var(--chip)',dFg:td?'var(--on-tc)':ps?'var(--muted)':'var(--ink)',nFg:ps?'var(--muted)':'var(--ink)',rowBg:td?'var(--tc-soft)':'transparent',cur:d>TODAY?'pointer':'default',date:fs(d),mark:'',val:on?c.short:'—',sub:c&&c.type==='work'?LOC[c.loc].s+' · '+sa(c.h):on?(c.desc||''):(isPast?'Kayıt yok':vis?'Atanmadı':'Plan yayınlanmadı'),
             vbg:k?k.bg:on?'var(--chip2)':'var(--chip)',vfg:k?k.fg:'var(--ink)',hasReq:!!my,
             reqTxt:my?(pend?'Talebin: ':red?'Reddedildi: ':'Onaylandı: ')+reqShort(my):'',rbg:pend?'var(--tc)':red?'var(--chip)':'var(--ol-soft)',rfg:pend?'var(--on-tc)':red?'var(--muted)':'var(--ol-ink)',
             past:d<=TODAY,go:()=>{if(d>TODAY)this.openReqDay(d);}};});
@@ -945,7 +952,7 @@ class Component extends DCLogic {
           pt.hero={label:isW?'Bugünkü vardiyan':'Bugün',big:isW?h0.short:h0?(OFFT[h0.type]||h0.short):isVis(tv)?'Vardiya yok':'Plan bekleniyor',size:isW?(h0.short.length>5?'46px':'68px'):'38px',isWork:isW,noWork:!isW,loc:isW?(h0.loc2?locLbl(h0):LOC[h0.loc].n):'',
             sub:isW?sa(h0.h)+' · '+h0.shift+(h0.ot>0?' · +'+sa(h0.ot)+' mesai':''):h0?(OFFS[h0.type]||''):isVis(tv)?'Bugün için vardiya atanmadı':'Yönetici planı yayınlayınca burada görünür',
             tmr:'Yarın · '+(h1?(h1.type==='work'?h1.short+(offHome(h1,me.home)?' · '+locLbl(h1):''):(OFFT[h1.type]||h1.short)):isVis(mv)?'vardiya yok':'plan bekleniyor')};
-          pt.goBal=MG?()=>this.setState({tab:'personel',staffId:me.id,det:false}):()=>this.setState({pTab:'bakiye',sheet:null});pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
+          pt.goBal=MG?()=>this.setState({tab:'personel',staffId:me.id,det:false}):()=>this.setState({pTab:'bakiye',sheet:null});pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':pw===addD(CUR,-7)?'Geçen hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
           const cM=C[me.id],yE=entY(me,Math.max(1,cM.years)),fr=Math.max(0,Math.min(1,cM.left/yE));
           pt.yl={v:(cM.left<0?'−':'')+Math.abs(cM.left),c:cM.left<0?'var(--tc)':'var(--ink)',txt:cM.left>0?'kullanılabilir':cM.left<0?'fazla kullanıldı':'kalan izin yok',dash:(fr*163.4).toFixed(1)+' 163.4',ringC:cM.left<0?'var(--tc)':'var(--ol)'};
           pt.fm={v:(cM.net>0.004?'+':cM.net<-0.004?'−':'')+nf(Math.abs(cM.net)),c:sgc(cM.net),txt:cM.net>0.004?'≈ '+gn(cM.net/DAY)+' alacak':cM.net<-0.004?'≈ '+gn(cM.net/DAY)+' borç':'alacak / borç yok',bg:cM.net>0.004?'linear-gradient(140deg,var(--card) 25%,var(--ol-soft))':cM.net<-0.004?'linear-gradient(140deg,var(--card) 25%,var(--tc-soft))':'var(--card)'};}
@@ -996,7 +1003,8 @@ class Component extends DCLogic {
     const weekRows=wstaff.filter(s=>VS[s.id]&&(st.loc==='all'||s.home===st.loc||VS[s.id].some(c=>atL(c,st.loc)))).map(s=>{const cs=VS[s.id];const parts=s.name.split(' ');
       return {name:parts[0]+(parts.length>1?' '+parts[parts.length-1][0]+'.':''),total:(s.status==='left'?'Ayrıldı · ':'')+(st.loc!=='all'&&s.home!==st.loc?LOC[s.home].s+' · ':'')+sa(sum(cs,c=>c.h))+((n=>n>0?' · +'+nf(n):n<0?' · −'+nf(-n):'')(r2(sum(cs,c=>c.ot||0)-sum(cs,c=>c.type==='work'?c.eks||0:0)))),cells:cs.map((c,i)=>Object.assign(cellView(c,s.home),c.type==='empty'?{l1:'+',l2:''}:{},{go:c.type==='pre'?()=>this.flash('İşe giriş '+fd(s.start)+' · bu gün kapalı'):()=>this.openCell(s.id,i),rq:reqsFor(s.id,WD[i]).length?'var(--tc)':'transparent',ed:c.edited?'var(--ol)':'transparent'},(pr=>pr?{bg:'var(--tc)',fg:'var(--on-tc)',l1:reqShort(pr),l2:'talep',locTxt:'',lb:'transparent',pb:'0',otTxt:'',ob:'transparent',pt:'0',mark:'transparent',otm:'transparent',rq:'var(--on-tc)',go:()=>this.openReqAct(pr.id)}:{})(pendFor(s.id,WD[i])))),open:open(s.id),sid:s.id};});
     if(PP&&pt.ok){const meId=PP.s,vis=V.kind==='import'||(V.kind==='plan'&&V.pub),noop=()=>{};
-      pt.cizHidden=!vis;pt.cizShow=vis;
+      const ownOnly=isV2(PP)&&wk<CUR&&vis&&Object.keys(db.staff).length>1&&Object.keys(V.cells).every(id=>id===meId);
+      pt.cizHidden=!vis||ownOnly;pt.cizShow=vis&&!ownOnly;pt.cizMsg=ownOnly?'Dört haftadan eski ekip çizelgesi burada gösterilmez. Kendi vardiyaların “Haftam” sekmesinde.':wk<CUR?'Bu hafta için kayıtlı çizelge yok.':'Bu haftanın planı henüz yayınlanmadı.';
       const fx=(sid,d)=>sid===meId&&d>TODAY?()=>this.openReqDay(d):noop;
       pt.dayGroups=vis?dayGroups.filter(g=>!/Atanmamış$/.test(g.title)).map(g=>Object.assign({},g,{canAdd:false,rows:g.rows.map(r=>Object.assign({},r,{open:fx(r.sid,WD[day]),rb:r.sid===meId?'var(--ol-soft)':'transparent'}))})):[];
       pt.weekRows=vis?weekRows.slice().sort((a,b)=>(b.sid===meId)-(a.sid===meId)).map(w=>Object.assign({},w,{open:noop,rb:w.sid===meId?'var(--ol-soft)':'transparent',cells:w.cells.map((c,i)=>Object.assign({},c,c.l1==='+'?{l1:'',l2:''}:{},{go:fx(w.sid,WD[i])}))})):[];}
