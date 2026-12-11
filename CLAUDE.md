@@ -80,7 +80,11 @@ Turno, Ortunç Otel · Elia Otel · Spa personeli için vardiya, fazla mesai, iz
 
 ## Ekranlar
 
-Personel detayı ve portal "Bakiyem": üstte **Genel durum** özeti (`d.ov*`: toplam ≈ gün = yıllık izin + net saat/7,5; iki kutu; işe girişten beri toplamlar `fmTot`+`bonus`, `given`). Yıllık izin / Raporlu / Saat bakiyesi / Hareketler kartları `st.det` ("Ayrıntıları göster") ile açılır. Sade tut: yeni ayrıntı özet karta değil, ayrıntı bölümüne ya da raporlara eklenir.
+Personel detayı ve portal "Bakiyem" (Aralık 2026, kullanıcının istediği sıra; "izin borcu" dili yok): 
+1. **Alacak saat**: Toplam (`e11+e15`, 1:1 / 1:1,5), Kullanılan (`given`; 1:1 = `e11−b11`, 1:1,5 = `e15−p15`), Kalan (`net`; `b11` / `p15`) + ≈ gün. Mesai kayıtları `st.fmOpen` ile açılır.
+2. **Alacak H-OFF**: açık gün sayısı; liste `st.hwList` ile açılır (kutucuk + sebep).
+3. **Yıllık izin**: hak edilen / kullanılan / kalan (gün, birikir); `st.ylOpen` → iş yılı dönemleri (`d.ylPer`, yeniden eskiye) ve her dönemde kullanılan günler (ardışık günler birleşik), devir satırı `ap`.
+4. **Genel toplam**: her kalem kendi satırında (yıllık kalan, alacak saat ÷ 7,5, açık H-OFF) + Toplam izin (gün). Altında "Tüm hareketleri göster" (`st.det`) → Raporlu + Hareketler.
 
 Sekmeler `tab`: `pano` (bugün, uyarılar, kutlamalar), `ciz` (çizelge; `view` gün/hafta, `loc` filtresi), `talep`, `personel` (+ `staffId` detay), `more` → `rapor` (haftalık/aylık PDF, WhatsApp), `import` (Excel .xlsx, `parseGrid`), `ayar` (bulut, bildirimler, yetkiler, e-posta). Alt sayfalar `sheet`, bildirim `flash()`.
 

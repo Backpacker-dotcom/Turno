@@ -1101,15 +1101,27 @@ class Component extends DCLogic {
       const snap=isLeft&&cur.exit.snap?Object.assign({},c,cur.exit.snap):c;
       d={av:AV(cur.name),birthF:cur.birth?fd(cur.birth)+(cur.status!=='left'?' · '+(+nextOcc(cur.birth.slice(5)).slice(0,4)-+cur.birth.slice(0,4)-1)+' yaş':''):'Eklenmedi',role:cur.role,locName:LOC[cur.home].n,startF:fd(cur.start),noF:cur.no?'#'+cur.no:'—',tenure:tenure(c),inProb:c.inProb,probLeft:c.probLeft,probPct:c.probPct+'%',probEndF:fd(c.probEnd),probTag:c.notStarted?'Başlamadı · '+fd(cur.start)+' tarihinde başlar':c.inProb?'Devam ediyor':'Tamamlandı',probTagC:c.inProb?'tag-accent':'tag-neutral',
         earned:c.earned,used:c.used,leftA:c.left,leftC:c.left<0?RED:T,
-        ...(()=>{const fg=c.net/DAY,tot=c.left+fg,pos=tot>0.05,ngt=tot<-0.05,got=r2(c.fmTot+c.bonus),pc=(a,b)=>Math.max(0,Math.min(100,b>0?Math.round(a/b*100):(a>0?100:0)))+'%';
-          return {det:!!this.state.det,detTxt:this.state.det?'Ayrıntıları gizle':'Ayrıntıları göster',detRot:this.state.det?'rotate(180deg)':'none',
+        ...(()=>{const st=this.state,fg=c.net/DAY,u11=r2(c.e11-c.b11),u15=r2(c.e15-c.p15),hwN=c.hwDue,tot=r2(c.left+fg+hwN),tg=k=>()=>this.setState({[k]:!this.state[k]}),
+            inE=r=>r&&(!cur.start||r.d>=cur.start)&&(!cur.exit||!cur.exit.d||r.d<=cur.exit.d),Y=(e.yl||[]).filter(inE).slice().sort(byD),per=[];
+          for(let k=1;k<=c.years+1;k++){const from=addM(cur.start,12*(k-1)),end=addM(cur.start,12*k),to=addD(end,-1),done=k<=c.years,inn=Y.filter(y=>y.d>=from&&y.d<end),G=[];
+            inn.forEach(y=>{const g=G[G.length-1],one=(+y.days||0)===1;if(g&&one&&g.one&&addD(g.to,1)===y.d&&g.src===y.src){g.to=y.d;g.n++;}else G.push({from:y.d,to:addD(y.d,Math.max(1,+y.days||1)-1),n:+y.days||0,one,src:y.src});});
+            const un=sum(inn,y=>+y.days||0);
+            if(isLeft&&!done&&cur.exit&&cur.exit.d<from)break;
+            per.push({title:k+'. yıl',range:fd(from)+' – '+fd(to),hak:done?'+'+entY(cur,k)+' gün hak':'Devam ediyor · '+fd(end)+' tarihinde +'+entY(cur,k)+' gün',hakC:done?'var(--ol-ink)':'var(--muted)',usedTxt:un?un+' gün kullanıldı':'Kullanım yok',
+              items:G.map(g=>({label:g.from===g.to?fd(g.from):fd(g.from)+' – '+fd(g.to),src:String(g.src||'').indexOf('Çizelge')>=0||String(g.src||'').indexOf('Excel')>=0?'Çizelgeden':(g.src||''),n:g.n+' gün'})),hasItems:G.length>0});}
+          per.reverse();
+          const ap=+cur.ap||0,apTxt=ap>0?'Devir · önceden kullanılmış sayılan '+ap+' gün'+(cur.annualSet?' ('+fd(cur.annualSet.d)+')':''):ap<0?'Devir · +'+(-ap)+' gün eklendi'+(cur.annualSet?' ('+fd(cur.annualSet.d)+')':''):'';
+          return {det:!!st.det,detTxt:st.det?'Tüm hareketleri gizle':'Tüm hareketleri göster',detRot:st.det?'rotate(180deg)':'none',
             ovSince:fd(cur.start)+' · '+tenure(c),
-            ovHead:pos?'≈ '+gn(tot)+' izin hakkı var':ngt?'≈ '+gn(tot)+' izin borcu var':'Bakiye sıfır',
-            ovSub:pos?'Yıllık izin ve fazla mesai izni birlikte · artıda':ngt?'Hak edilenden fazla izin kullanılmış · ekside':'Ne alacak ne borç var',
-            ovBg:pos?'var(--ol-soft)':ngt?'var(--tc-soft)':'var(--chip)',ovC:pos?'var(--ol-ink)':ngt?'var(--tc-ink)':'var(--muted)',ovDot:pos?'var(--ol)':ngt?'var(--tc)':'var(--muted)',ovUp:!ngt,ovDown:ngt,
-            ovYl:(c.left<0?'−':'')+gn(c.left),ovYlC:sgc(c.left),ovYlTxt:c.left>0?'kullanılabilir':c.left<0?'fazla kullanıldı':'kalan izin yok',ovYlPct:pc(c.used,c.earned),ovYlBar:c.left<0?'var(--tc)':'var(--ol)',ovYlSub:c.earned+' hak · '+c.used+' kullanıldı',
-            ovFm:sg(c.net),ovFmC:sgc(c.net),ovFmTxt:c.net>0.004?'≈ '+gn(fg)+' alacak':c.net<-0.004?'≈ '+gn(fg)+' borç':'alacak / borç yok',ovFmPct:pc(c.given,got),ovFmBar:c.net<-0.004?'var(--tc)':'var(--ol)',ovFmSub:sa(got)+' mesai · '+sa(c.given)+' izin',
-            ovNext:'Sonraki yıllık izin hakkı '+fd(c.next)+' · +'+c.nextEnt+' gün'};})(),
+            fmEarn:sa(r2(c.e11+c.e15)),fmEarn11:sa(c.e11),fmEarn15:sa(c.e15),fmUse:sa(c.given),fmUse11:sa(u11),fmUse15:sa(u15),
+            fmLeft:sg(c.net),fmLeftC:sgc(c.net),fmLeft11:sg(c.b11),fmLeft11C:sgc(c.b11),fmLeft15:sg(c.p15),fmLeft15C:sgc(c.p15),fmLeftBg:c.net<-0.004?'var(--tc-soft)':c.net>0.004?'var(--ol-soft)':'var(--chip)',
+            fmDays:c.net>0.004?'≈ '+gn(fg)+' alacak izin':c.net<-0.004?'≈ '+gn(fg)+' fazla kullanılmış':'Alacak saat yok',
+            fmOpen:!!st.fmOpen,fmTog:tg('fmOpen'),fmTogTxt:st.fmOpen?'Mesai kayıtlarını gizle':'Mesai kayıtlarını göster',fmRot:st.fmOpen?'rotate(180deg)':'none',
+            hwList:!!st.hwList,hwTog:tg('hwList'),hwTogTxt:st.hwList?'Listeyi kapat':'Listeyi aç',hwRot:st.hwList?'rotate(180deg)':'none',hwBig:hwN+' gün',hwBigC:hwN?'var(--tc)':'var(--ol-ink)',
+            ylEarned:c.earned+' gün',ylUsed:c.used+' gün',ylLeft:(c.left<0?'−':'')+gn(c.left),ylLeftC:sgc(c.left),ylNext:'Sonraki hak ediş '+fd(c.next)+' · +'+c.nextEnt+' gün ('+c.nextIn+' gün sonra)',
+            ylOpen:!!st.ylOpen,ylTog:tg('ylOpen'),ylTogTxt:st.ylOpen?'Yıllara göre gizle':'Yıllara göre göster',ylRot:st.ylOpen?'rotate(180deg)':'none',ylPer:per,ylAp:apTxt,hasYlAp:!!apTxt,
+            totRows:[{k:'Yıllık izin',s:'kalan gün',v:(c.left<0?'−':'')+gn(c.left),c:sgc(c.left)},{k:'Alacak saat',s:sg(c.net)+' ÷ 7,5',v:(fg<-0.004?'−':'')+gn(fg),c:sgc(c.net)},{k:'Alacak H-OFF',s:'kapatılmamış',v:gn(hwN),c:hwN?'var(--ol-ink)':'var(--muted)'}],
+            tot:(tot<0?'−':'')+gn(tot),totC:sgc(tot),totBg:tot<-0.05?'var(--tc-soft)':'var(--ol-soft)'};})(),
         annualNote:(c.years===0?'Henüz 1 yıl dolmadı. İlk hak ediş ':c.years+' yıl tamamlandı. Sonraki hak ediş ')+fd(c.next)+' · +'+c.nextEnt+' gün ('+c.nextIn+' gün sonra). Kullanılmayan izin devreder. Yıllık izin hafta tatilini (H-OFF) içermez; ayrı tutulur.'+(()=>{const a=ageAt(cur.birth,c.next);return a!=null&&(a<=18||a>=50)?' Yaş kuralı: en az 20 gün.':'';})(),
         hasRap:c.rapN>0,rapN:c.rapN+' gün',rapYear:c.rapYear+' gün',rapRows:c.rapP.slice().reverse().map(p=>({label:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),src:p.src,n:p.n+' gün'})),
         ...(()=>{const X=cur.hwx||{},cn=!this.portal||!!this.mg,lst=c.hw.slice().sort((a,b)=>a.d<b.d?1:-1).map(h=>{const K=h.k||h.w,x=X[K],e6=addD(h.w,6),lb=h.rt?DN[dow(h.d)]+' '+fs(h.d)+' '+h.d.slice(0,4):fs(h.w)+' – '+fs(e6)+' '+e6.slice(0,4);return {w:K,label:lb,open:!x,sub:x?hwTxt(x)+(x.by?' · '+x.by:'')+(x.at?' · '+fd(x.at):''):h.rt?'Resmi tatile denk geldi · +1 H-OFF':'H-OFF yazılmamış',sc:x?'var(--muted)':'var(--tc)',bx:x?'var(--ol)':'var(--card)',bd:x?'var(--ol)':'var(--line-strong, #b9b2a3)',ck:!!x,op:x?'0.62':'1',cur:cn?'pointer':'default',go:()=>{if(cn)this.openHwx(cur.id,K,lb);}};}),opn=lst.filter(r=>r.open),cls=lst.filter(r=>!r.open),all2=!!this.state.hwAll;

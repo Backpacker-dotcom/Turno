@@ -603,40 +603,56 @@ button:active{transform:scale(.97);filter:brightness(.97)}
   </div>
 
   <sc-if value="{{ canBal }}">
-  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Genel durum</span><span style="font:500 12px var(--f);color:var(--muted);text-align:right">İşe giriş {{ d.ovSince }}</span></div>
-    <div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:{{ d.ovBg }}">
-      <span style="width:44px;height:44px;border-radius:999px;background:{{ d.ovDot }};color:var(--card);display:flex;align-items:center;justify-content:center"><sc-if value="{{ d.ovUp }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><sc-if value="{{ d.ovDown }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></sc-if></span>
-      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:800 21px/1.15 var(--f);color:{{ d.ovC }};letter-spacing:-.01em">{{ d.ovHead }}</span><span style="font:500 12.5px/1.35 var(--f);color:{{ d.ovC }};opacity:.85">{{ d.ovSub }}</span></span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:3px;min-width:0">
-        <span style="font:600 12px var(--f);color:var(--muted)">Yıllık izin</span>
-        <span style="font:800 25px/1.1 var(--f);color:{{ d.ovYlC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ovYl }}</span>
-        <span style="font:600 12px var(--f);color:{{ d.ovYlC }}">{{ d.ovYlTxt }}</span>
-        <span style="height:6px;border-radius:999px;background:var(--chip2);overflow:hidden;margin-top:5px"><span style="display:block;height:6px;border-radius:999px;width:{{ d.ovYlPct }};background:{{ d.ovYlBar }}"></span></span>
-        <span style="font:500 11.5px/1.3 var(--f);color:var(--muted)">{{ d.ovYlSub }}</span>
-      </div>
-      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:3px;min-width:0">
-        <span style="font:600 12px var(--f);color:var(--muted)">Fazla mesai izni</span>
-        <span style="font:800 25px/1.1 var(--f);color:{{ d.ovFmC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ovFm }}</span>
-        <span style="font:600 12px var(--f);color:{{ d.ovFmC }}">{{ d.ovFmTxt }}</span>
-        <span style="height:6px;border-radius:999px;background:var(--chip2);overflow:hidden;margin-top:5px"><span style="display:block;height:6px;border-radius:999px;width:{{ d.ovFmPct }};background:{{ d.ovFmBar }}"></span></span>
-        <span style="font:500 11.5px/1.3 var(--f);color:var(--muted)">{{ d.ovFmSub }}</span>
-      </div>
-    </div>
-    <div style="font:500 12.5px/1.4 var(--f);color:var(--muted)">{{ d.ovNext }}</div>
-    <button sc-camel-on-click="{{ toggleDet }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--chip);color:var(--color-text);font:700 14px var(--f);cursor:pointer">{{ d.detTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.detRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
-  </div>
-  </sc-if>
-
-  <sc-if value="{{ canBal }}">
-  <sc-if value="{{ d.hasHw }}">
   <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
-    <div style="padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font:700 16px var(--f)">Haftalık off takibi</span><span style="padding:4px 11px;border-radius:999px;background:{{ d.hwOpenBg }};color:{{ d.hwOpenC }};font:700 12px var(--f);white-space:nowrap">{{ d.hwOpenTxt }}</span></div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Alacak saat</span><span style="font:500 12px var(--f);color:var(--muted)">fazla mesai</span></div>
+      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Toplam alacak saat</span><span style="font:800 22px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmEarn }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmEarn11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmEarn15 }}</span></span>
+        </div>
+      </div>
+      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Kullanılan alacak saat</span><span style="font:800 22px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmUse }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmUse11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmUse15 }}</span></span>
+        </div>
+      </div>
+      <div style="padding:12px;border-radius:16px;background:{{ d.fmLeftBg }};display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Kalan alacak saat</span><span style="font:800 22px var(--f);color:{{ d.fmLeftC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmLeft }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:{{ d.fmLeft11C }};font-variant-numeric:tabular-nums">{{ d.fmLeft11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:{{ d.fmLeft15C }};font-variant-numeric:tabular-nums">{{ d.fmLeft15 }}</span></span>
+        </div>
+        <span style="font:700 14px var(--f);color:{{ d.fmLeftC }}">{{ d.fmDays }}</span>
+      </div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">Kalan = toplam − kullanılan. 4 ay içinde kullanılmayan saat ×1,5 ile 1:1,5’e geçer. E-OFF önce 1:1,5’ten, sonra 1:1’den düşer.</div>
+    </div>
+    <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
+      <div style="margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)">{{ w.text }}</div>
+    </sc-for>
+    <button sc-camel-on-click="{{ d.fmTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.fmTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.fmRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.fmOpen }}">
+    <sc-for list="{{ d.fmRecs }}" as="fr" hint-placeholder-count="2">
+      <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
+        <span style="font-variant-numeric:tabular-nums;color:var(--muted)">{{ fr.date }}</span>
+        <span style="color:{{ fr.sc }}">{{ fr.status }}</span>
+        <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ fr.h }}</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
+    </sc-if>
+  </div>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div sc-camel-on-click="{{ d.hwTog }}" style="padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Alacak H-OFF</span><span style="font:800 22px var(--f);color:{{ d.hwBigC }};font-variant-numeric:tabular-nums">{{ d.hwBig }}</span></div>
       <div style="font:500 12px/1.4 var(--f);color:var(--muted)">{{ d.hwNote }}</div>
     </div>
+    <sc-if value="{{ d.hasHw }}">
+    <button sc-camel-on-click="{{ d.hwTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.hwRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.hwList }}">
     <sc-for list="{{ d.hwRows }}" as="hr" hint-placeholder-count="2">
       <div sc-camel-on-click="{{ hr.go }}" style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:{{ hr.cur }};opacity:{{ hr.op }}">
         <span style="width:24px;height:24px;border-radius:8px;border:2px solid {{ hr.bd }};background:{{ hr.bx }};display:flex;align-items:center;justify-content:center;color:var(--on-ol)"><sc-if value="{{ hr.ck }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
@@ -644,20 +660,40 @@ button:active{transform:scale(.97);filter:brightness(.97)}
         <span style="font:700 13px var(--f);font-variant-numeric:tabular-nums">1 gün</span>
       </div>
     </sc-for>
-    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+    </sc-if>
+    </sc-if>
   </div>
-  </sc-if>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün · birikir, silinmez</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div style="padding:10px 12px;border-radius:14px;background:var(--chip);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Hak edilen</div><div style="font:800 21px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylEarned }}</div></div><div style="padding:10px 12px;border-radius:14px;background:var(--chip);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Kullanılan</div><div style="font:800 21px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylUsed }}</div></div><div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Kalan</div><div style="font:800 21px var(--f);color:{{ d.ylLeftC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylLeft }}</div></div></div>
+      <div style="font:500 12.5px/1.4 var(--f);color:var(--muted)">{{ d.ylNext }}</div>
+    </div>
+    <button sc-camel-on-click="{{ d.ylTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.ylTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.ylRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.ylOpen }}">
+    <sc-if value="{{ d.hasYlAp }}"><div style="padding:10px 14px;border-top:1px solid var(--line);font:600 13px var(--f);color:var(--muted)">{{ d.ylAp }}</div></sc-if>
+    <sc-for list="{{ d.ylPer }}" as="yp" hint-placeholder-count="1">
+      <div style="padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 14px var(--f)">{{ yp.title }} <span style="font-weight:500;color:var(--muted);font-size:12px">{{ yp.range }}</span></span><span style="font:700 12.5px var(--f);color:{{ yp.hakC }};text-align:right">{{ yp.hak }}</span></div>
+        <div style="font:600 12.5px var(--f);color:var(--muted)">{{ yp.usedTxt }}</div>
+        <sc-for list="{{ yp.items }}" as="yi" hint-placeholder-count="0">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 10px;border-radius:10px;background:var(--chip);font:500 13px var(--f)"><span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ yi.label }}</span><span style="color:var(--muted);font-size:11.5px">{{ yi.src }}</span></span><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ yi.n }}</span></div>
+        </sc-for>
+      </div>
+    </sc-for>
+    </sc-if>
+  </div>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Genel toplam</span><span style="font:500 12px var(--f);color:var(--muted);text-align:right">İşe giriş {{ d.ovSince }}</span></div>
+    <sc-for list="{{ d.totRows }}" as="tr" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--chip)"><span style="display:flex;flex-direction:column;min-width:0"><span style="font:700 14px var(--f)">{{ tr.k }}</span><span style="font:500 12px var(--f);color:var(--muted)">{{ tr.s }}</span></span><span style="font:800 18px var(--f);color:{{ tr.c }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ tr.v }}</span></div>
+    </sc-for>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:{{ d.totBg }}"><span style="font:800 15px var(--f)">Toplam izin</span><span style="font:800 24px var(--f);color:{{ d.totC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.tot }}</span></div>
+    <button sc-camel-on-click="{{ toggleDet }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--chip);color:var(--color-text);font:700 14px var(--f);cursor:pointer">{{ d.detTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.detRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </div>
   </sc-if>
   <sc-if value="{{ canDet }}">
-  <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün</span></div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-      <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Hak edilen</div><div style="font:800 24px var(--f)">{{ d.earned }}</div></div>
-      <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Kullanılan</div><div style="font:800 24px var(--f)">{{ d.used }}</div></div>
-      <div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft)"><div style="font:600 12px var(--f);color:var(--ol-ink)">Kalan</div><div style="font:800 24px var(--f);color:{{ d.leftC }}">{{ d.leftA }}</div></div>
-    </div>
-    <div style="font:500 13px/1.45 var(--f);color:var(--muted)">{{ d.annualNote }}</div>
-  </div>
   <sc-if value="{{ d.hasRap }}">
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
@@ -675,29 +711,6 @@ button:active{transform:scale(.97);filter:brightness(.97)}
     </sc-for>
   </div>
   </sc-if>
-
-  <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
-    <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">+ alacak · − eksi</span></div>
-      <div style="padding:12px 14px;border-radius:14px;background:{{ d.netBg }}"><div style="font:600 12px var(--f);color:var(--muted)">Toplam bakiye</div><div style="font:800 28px var(--f);color:{{ d.netC }};font-variant-numeric:tabular-nums">{{ d.net }}</div><div style="font:600 12px/1.35 var(--f);color:{{ d.netC }}">{{ d.netTxt }}</div></div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1,5 · 4 ayı geçen (×1,5)</div><div style="font:800 22px var(--f);color:{{ d.p15C }};font-variant-numeric:tabular-nums">{{ d.p15 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1 · son 4 ay</div><div style="font:800 22px var(--f);color:{{ d.p11C }};font-variant-numeric:tabular-nums">{{ d.p11 }}</div></div>
-      </div>
-      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">E-OFF (7,5 sa) önce 1:1,5'ten, yetmezse 1:1'den düşer; o da yetmezse 1:1 eksiye iner.</div>
-    </div>
-    <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
-      <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>{{ w.text }}</span></div>
-    </sc-for>
-    <sc-for list="{{ d.fmRecs }}" as="fr" hint-placeholder-count="2">
-      <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
-        <span style="font-variant-numeric:tabular-nums;color:var(--muted)">{{ fr.date }}</span>
-        <span style="color:{{ fr.sc }}">{{ fr.status }}</span>
-        <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ fr.h }}</span>
-      </div>
-    </sc-for>
-    <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
-  </div>
   </sc-if>
 
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
@@ -1306,37 +1319,56 @@ button:active{transform:scale(.97);filter:brightness(.97)}
       </sc-if>
     </sc-if>
     <sc-if value="{{ pt.tBakiye }}">
-  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Genel durum</span><span style="font:500 12px var(--f);color:var(--muted);text-align:right">İşe giriş {{ d.ovSince }}</span></div>
-    <div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:{{ d.ovBg }}">
-      <span style="width:44px;height:44px;border-radius:999px;background:{{ d.ovDot }};color:var(--card);display:flex;align-items:center;justify-content:center"><sc-if value="{{ d.ovUp }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if><sc-if value="{{ d.ovDown }}"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></sc-if></span>
-      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:800 21px/1.15 var(--f);color:{{ d.ovC }};letter-spacing:-.01em">{{ d.ovHead }}</span><span style="font:500 12.5px/1.35 var(--f);color:{{ d.ovC }};opacity:.85">{{ d.ovSub }}</span></span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:3px;min-width:0">
-        <span style="font:600 12px var(--f);color:var(--muted)">Yıllık izin</span>
-        <span style="font:800 25px/1.1 var(--f);color:{{ d.ovYlC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ovYl }}</span>
-        <span style="font:600 12px var(--f);color:{{ d.ovYlC }}">{{ d.ovYlTxt }}</span>
-        <span style="height:6px;border-radius:999px;background:var(--chip2);overflow:hidden;margin-top:5px"><span style="display:block;height:6px;border-radius:999px;width:{{ d.ovYlPct }};background:{{ d.ovYlBar }}"></span></span>
-        <span style="font:500 11.5px/1.3 var(--f);color:var(--muted)">{{ d.ovYlSub }}</span>
-      </div>
-      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:3px;min-width:0">
-        <span style="font:600 12px var(--f);color:var(--muted)">Fazla mesai izni</span>
-        <span style="font:800 25px/1.1 var(--f);color:{{ d.ovFmC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ovFm }}</span>
-        <span style="font:600 12px var(--f);color:{{ d.ovFmC }}">{{ d.ovFmTxt }}</span>
-        <span style="height:6px;border-radius:999px;background:var(--chip2);overflow:hidden;margin-top:5px"><span style="display:block;height:6px;border-radius:999px;width:{{ d.ovFmPct }};background:{{ d.ovFmBar }}"></span></span>
-        <span style="font:500 11.5px/1.3 var(--f);color:var(--muted)">{{ d.ovFmSub }}</span>
-      </div>
-    </div>
-    <div style="font:500 12.5px/1.4 var(--f);color:var(--muted)">{{ d.ovNext }}</div>
-    <button sc-camel-on-click="{{ toggleDet }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--chip);color:var(--color-text);font:700 14px var(--f);cursor:pointer">{{ d.detTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.detRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
-  </div>
-  <sc-if value="{{ d.hasHw }}">
   <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
-    <div style="padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font:700 16px var(--f)">Haftalık off takibi</span><span style="padding:4px 11px;border-radius:999px;background:{{ d.hwOpenBg }};color:{{ d.hwOpenC }};font:700 12px var(--f);white-space:nowrap">{{ d.hwOpenTxt }}</span></div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Alacak saat</span><span style="font:500 12px var(--f);color:var(--muted)">fazla mesai</span></div>
+      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Toplam alacak saat</span><span style="font:800 22px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmEarn }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmEarn11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmEarn15 }}</span></span>
+        </div>
+      </div>
+      <div style="padding:12px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Kullanılan alacak saat</span><span style="font:800 22px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmUse }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmUse11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:inherit;font-variant-numeric:tabular-nums">{{ d.fmUse15 }}</span></span>
+        </div>
+      </div>
+      <div style="padding:12px;border-radius:16px;background:{{ d.fmLeftBg }};display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 13px var(--f);color:var(--muted)">Kalan alacak saat</span><span style="font:800 22px var(--f);color:{{ d.fmLeftC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.fmLeft }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 12.5px var(--f)">
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1</span><span style="color:{{ d.fmLeft11C }};font-variant-numeric:tabular-nums">{{ d.fmLeft11 }}</span></span>
+          <span style="padding:7px 10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between;gap:6px"><span style="color:var(--muted)">1:1,5</span><span style="color:{{ d.fmLeft15C }};font-variant-numeric:tabular-nums">{{ d.fmLeft15 }}</span></span>
+        </div>
+        <span style="font:700 14px var(--f);color:{{ d.fmLeftC }}">{{ d.fmDays }}</span>
+      </div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">Kalan = toplam − kullanılan. 4 ay içinde kullanılmayan saat ×1,5 ile 1:1,5’e geçer. E-OFF önce 1:1,5’ten, sonra 1:1’den düşer.</div>
+    </div>
+    <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
+      <div style="margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)">{{ w.text }}</div>
+    </sc-for>
+    <button sc-camel-on-click="{{ d.fmTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.fmTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.fmRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.fmOpen }}">
+    <sc-for list="{{ d.fmRecs }}" as="fr" hint-placeholder-count="2">
+      <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
+        <span style="font-variant-numeric:tabular-nums;color:var(--muted)">{{ fr.date }}</span>
+        <span style="color:{{ fr.sc }}">{{ fr.status }}</span>
+        <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ fr.h }}</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
+    </sc-if>
+  </div>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div sc-camel-on-click="{{ d.hwTog }}" style="padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Alacak H-OFF</span><span style="font:800 22px var(--f);color:{{ d.hwBigC }};font-variant-numeric:tabular-nums">{{ d.hwBig }}</span></div>
       <div style="font:500 12px/1.4 var(--f);color:var(--muted)">{{ d.hwNote }}</div>
     </div>
+    <sc-if value="{{ d.hasHw }}">
+    <button sc-camel-on-click="{{ d.hwTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.hwRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.hwList }}">
     <sc-for list="{{ d.hwRows }}" as="hr" hint-placeholder-count="2">
       <div sc-camel-on-click="{{ hr.go }}" style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:{{ hr.cur }};opacity:{{ hr.op }}">
         <span style="width:24px;height:24px;border-radius:8px;border:2px solid {{ hr.bd }};background:{{ hr.bx }};display:flex;align-items:center;justify-content:center;color:var(--on-ol)"><sc-if value="{{ hr.ck }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
@@ -1344,19 +1376,39 @@ button:active{transform:scale(.97);filter:brightness(.97)}
         <span style="font:700 13px var(--f);font-variant-numeric:tabular-nums">1 gün</span>
       </div>
     </sc-for>
-    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+    </sc-if>
+    </sc-if>
   </div>
-  </sc-if>
-  <sc-if value="{{ d.det }}">
-  <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün</span></div>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-      <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Hak edilen</div><div style="font:800 24px var(--f)">{{ d.earned }}</div></div>
-      <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">Kullanılan</div><div style="font:800 24px var(--f)">{{ d.used }}</div></div>
-      <div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft)"><div style="font:600 12px var(--f);color:var(--ol-ink)">Kalan</div><div style="font:800 24px var(--f);color:{{ d.leftC }}">{{ d.leftA }}</div></div>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün · birikir, silinmez</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div style="padding:10px 12px;border-radius:14px;background:var(--chip);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Hak edilen</div><div style="font:800 21px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylEarned }}</div></div><div style="padding:10px 12px;border-radius:14px;background:var(--chip);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Kullanılan</div><div style="font:800 21px var(--f);color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylUsed }}</div></div><div style="padding:10px 12px;border-radius:14px;background:var(--ol-soft);min-width:0"><div style="font:600 12px var(--f);color:var(--muted)">Kalan</div><div style="font:800 21px var(--f);color:{{ d.ylLeftC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.ylLeft }}</div></div></div>
+      <div style="font:500 12.5px/1.4 var(--f);color:var(--muted)">{{ d.ylNext }}</div>
     </div>
-    <div style="font:500 13px/1.45 var(--f);color:var(--muted)">{{ d.annualNote }}</div>
+    <button sc-camel-on-click="{{ d.ylTog }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.ylTogTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.ylRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+    <sc-if value="{{ d.ylOpen }}">
+    <sc-if value="{{ d.hasYlAp }}"><div style="padding:10px 14px;border-top:1px solid var(--line);font:600 13px var(--f);color:var(--muted)">{{ d.ylAp }}</div></sc-if>
+    <sc-for list="{{ d.ylPer }}" as="yp" hint-placeholder-count="1">
+      <div style="padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 14px var(--f)">{{ yp.title }} <span style="font-weight:500;color:var(--muted);font-size:12px">{{ yp.range }}</span></span><span style="font:700 12.5px var(--f);color:{{ yp.hakC }};text-align:right">{{ yp.hak }}</span></div>
+        <div style="font:600 12.5px var(--f);color:var(--muted)">{{ yp.usedTxt }}</div>
+        <sc-for list="{{ yp.items }}" as="yi" hint-placeholder-count="0">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 10px;border-radius:10px;background:var(--chip);font:500 13px var(--f)"><span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ yi.label }}</span><span style="color:var(--muted);font-size:11.5px">{{ yi.src }}</span></span><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ yi.n }}</span></div>
+        </sc-for>
+      </div>
+    </sc-for>
+    </sc-if>
   </div>
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font:700 16px var(--f)">Genel toplam</span><span style="font:500 12px var(--f);color:var(--muted);text-align:right">İşe giriş {{ d.ovSince }}</span></div>
+    <sc-for list="{{ d.totRows }}" as="tr" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--chip)"><span style="display:flex;flex-direction:column;min-width:0"><span style="font:700 14px var(--f)">{{ tr.k }}</span><span style="font:500 12px var(--f);color:var(--muted)">{{ tr.s }}</span></span><span style="font:800 18px var(--f);color:{{ tr.c }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ tr.v }}</span></div>
+    </sc-for>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:{{ d.totBg }}"><span style="font:800 15px var(--f)">Toplam izin</span><span style="font:800 24px var(--f);color:{{ d.totC }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.tot }}</span></div>
+    <button sc-camel-on-click="{{ toggleDet }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--chip);color:var(--color-text);font:700 14px var(--f);cursor:pointer">{{ d.detTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.detRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </div>
+  <sc-if value="{{ d.det }}">
   <sc-if value="{{ d.hasRap }}">
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
@@ -1374,28 +1426,6 @@ button:active{transform:scale(.97);filter:brightness(.97)}
     </sc-for>
   </div>
   </sc-if>
-  <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
-    <div style="padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Saat bakiyesi</span><span style="font:500 12px var(--f);color:var(--muted)">+ alacak · − eksi</span></div>
-      <div style="padding:12px 14px;border-radius:14px;background:{{ d.netBg }}"><div style="font:600 12px var(--f);color:var(--muted)">Toplam bakiye</div><div style="font:800 28px var(--f);color:{{ d.netC }};font-variant-numeric:tabular-nums">{{ d.net }}</div><div style="font:600 12px/1.35 var(--f);color:{{ d.netC }}">{{ d.netTxt }}</div></div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1,5 · 4 ayı geçen (×1,5)</div><div style="font:800 22px var(--f);color:{{ d.p15C }};font-variant-numeric:tabular-nums">{{ d.p15 }}</div></div>
-        <div style="padding:10px 12px;border-radius:14px;background:var(--chip)"><div style="font:600 12px var(--f);color:var(--muted)">1:1 · son 4 ay</div><div style="font:800 22px var(--f);color:{{ d.p11C }};font-variant-numeric:tabular-nums">{{ d.p11 }}</div></div>
-      </div>
-      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">E-OFF (7,5 sa) önce 1:1,5'ten, yetmezse 1:1'den düşer; o da yetmezse 1:1 eksiye iner.</div>
-    </div>
-    <sc-for list="{{ d.fmWarn }}" as="w" hint-placeholder-count="0">
-      <div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:12px;background:var(--tc-soft);color:var(--tc-ink);font:500 13px/1.4 var(--f)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>{{ w.text }}</span></div>
-    </sc-for>
-    <sc-for list="{{ d.fmRecs }}" as="fr" hint-placeholder-count="2">
-      <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
-        <span style="font-variant-numeric:tabular-nums;color:var(--muted)">{{ fr.date }}</span>
-        <span style="color:{{ fr.sc }}">{{ fr.status }}</span>
-        <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ fr.h }}</span>
-      </div>
-    </sc-for>
-    <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
-  </div>
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 8px;font:700 16px var(--f)">Hareketler</div>
     <sc-for list="{{ d.ledger }}" as="lg" hint-placeholder-count="3">
