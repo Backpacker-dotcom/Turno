@@ -630,6 +630,24 @@ button:active{transform:scale(.97);filter:brightness(.97)}
   </div>
   </sc-if>
 
+  <sc-if value="{{ canBal }}">
+  <sc-if value="{{ d.hasHw }}">
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div style="padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font:700 16px var(--f)">Haftalık off takibi</span><span style="padding:4px 11px;border-radius:999px;background:{{ d.hwOpenBg }};color:{{ d.hwOpenC }};font:700 12px var(--f);white-space:nowrap">{{ d.hwOpenTxt }}</span></div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">{{ d.hwNote }}</div>
+    </div>
+    <sc-for list="{{ d.hwRows }}" as="hr" hint-placeholder-count="2">
+      <div sc-camel-on-click="{{ hr.go }}" style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:{{ hr.cur }};opacity:{{ hr.op }}">
+        <span style="width:24px;height:24px;border-radius:8px;border:2px solid {{ hr.bd }};background:{{ hr.bx }};display:flex;align-items:center;justify-content:center;color:var(--on-ol)"><sc-if value="{{ hr.ck }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:700 14px var(--f);font-variant-numeric:tabular-nums">{{ hr.label }}</span><span style="font:500 12px/1.3 var(--f);color:{{ hr.sc }}">{{ hr.sub }}</span></span>
+        <span style="font:700 13px var(--f);font-variant-numeric:tabular-nums">1 gün</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+  </div>
+  </sc-if>
+  </sc-if>
   <sc-if value="{{ canDet }}">
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün</span></div>
@@ -679,19 +697,6 @@ button:active{transform:scale(.97);filter:brightness(.97)}
       </div>
     </sc-for>
     <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
-    <sc-if value="{{ d.hasHw }}">
-    <div style="display:flex;flex-direction:column;border-top:1px solid var(--line)">
-      <div style="padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 15px var(--f)">Kullanılmayan hafta tatili</span><span style="font:500 12px var(--f);color:var(--muted)">gün · bordro</span></div>
-      <div style="padding:0 14px 8px;font:500 12px/1.4 var(--f);color:var(--muted)">H-OFF kullanılmayan haftalar saat havuzlarına eklenmez. Ödenmesi gereken gün olarak ayın bordrosunda ayrı tutulur; ay kapanınca maaşla ödendi sayılır.</div>
-      <sc-for list="{{ d.hwRows }}" as="hm" hint-placeholder-count="1">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
-          <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-weight:700">{{ hm.label }}</span><span style="color:var(--muted);font-size:12px">{{ hm.weeks }}</span></span>
-          <span style="padding:3px 9px;border-radius:999px;background:{{ hm.tg.bg }};color:{{ hm.tg.fg }};font:700 11px var(--f)">{{ hm.tag }}</span>
-          <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ hm.n }}</span>
-        </div>
-      </sc-for>
-    </div>
-    </sc-if>
   </div>
   </sc-if>
 
@@ -1326,6 +1331,22 @@ button:active{transform:scale(.97);filter:brightness(.97)}
     <div style="font:500 12.5px/1.4 var(--f);color:var(--muted)">{{ d.ovNext }}</div>
     <button sc-camel-on-click="{{ toggleDet }}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:14px;background:var(--chip);color:var(--color-text);font:700 14px var(--f);cursor:pointer">{{ d.detTxt }}<svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ d.detRot }}"><path d="m6 9 6 6 6-6"></path></svg></button>
   </div>
+  <sc-if value="{{ d.hasHw }}">
+  <div style="background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
+    <div style="padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font:700 16px var(--f)">Haftalık off takibi</span><span style="padding:4px 11px;border-radius:999px;background:{{ d.hwOpenBg }};color:{{ d.hwOpenC }};font:700 12px var(--f);white-space:nowrap">{{ d.hwOpenTxt }}</span></div>
+      <div style="font:500 12px/1.4 var(--f);color:var(--muted)">{{ d.hwNote }}</div>
+    </div>
+    <sc-for list="{{ d.hwRows }}" as="hr" hint-placeholder-count="2">
+      <div sc-camel-on-click="{{ hr.go }}" style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);cursor:{{ hr.cur }};opacity:{{ hr.op }}">
+        <span style="width:24px;height:24px;border-radius:8px;border:2px solid {{ hr.bd }};background:{{ hr.bx }};display:flex;align-items:center;justify-content:center;color:var(--on-ol)"><sc-if value="{{ hr.ck }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:700 14px var(--f);font-variant-numeric:tabular-nums">{{ hr.label }}</span><span style="font:500 12px/1.3 var(--f);color:{{ hr.sc }}">{{ hr.sub }}</span></span>
+        <span style="font:700 13px var(--f);font-variant-numeric:tabular-nums">1 gün</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ d.hwHasCls }}"><button sc-camel-on-click="{{ toggleHwAll }}" style="width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ol-ink);font:700 13px var(--f);cursor:pointer">{{ d.hwClsTxt }}</button></sc-if>
+  </div>
+  </sc-if>
   <sc-if value="{{ d.det }}">
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:14px;display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px var(--f)">Yıllık izin</span><span style="font:500 12px var(--f);color:var(--muted)">gün</span></div>
@@ -1374,19 +1395,6 @@ button:active{transform:scale(.97);filter:brightness(.97)}
       </div>
     </sc-for>
     <sc-if value="{{ d.noRecs }}"><div style="padding:10px 14px 14px;border-top:1px solid var(--line);font:500 13px var(--f);color:var(--muted)">Kayıtlı fazla mesai yok.</div></sc-if>
-    <sc-if value="{{ d.hasHw }}">
-    <div style="display:flex;flex-direction:column;border-top:1px solid var(--line)">
-      <div style="padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 15px var(--f)">Kullanılmayan hafta tatili</span><span style="font:500 12px var(--f);color:var(--muted)">gün · bordro</span></div>
-      <div style="padding:0 14px 8px;font:500 12px/1.4 var(--f);color:var(--muted)">H-OFF kullanılmayan haftalar saat havuzlarına eklenmez. Ödenmesi gereken gün olarak ayın bordrosunda ayrı tutulur; ay kapanınca maaşla ödendi sayılır.</div>
-      <sc-for list="{{ d.hwRows }}" as="hm" hint-placeholder-count="1">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font:500 13px var(--f)">
-          <span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-weight:700">{{ hm.label }}</span><span style="color:var(--muted);font-size:12px">{{ hm.weeks }}</span></span>
-          <span style="padding:3px 9px;border-radius:999px;background:{{ hm.tg.bg }};color:{{ hm.tg.fg }};font:700 11px var(--f)">{{ hm.tag }}</span>
-          <span style="font-weight:700;font-variant-numeric:tabular-nums">{{ hm.n }}</span>
-        </div>
-      </sc-for>
-    </div>
-    </sc-if>
   </div>
   <div style="background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line);overflow:hidden">
     <div style="padding:14px 14px 8px;font:700 16px var(--f)">Hareketler</div>
@@ -1650,6 +1658,15 @@ button:active{transform:scale(.97);filter:brightness(.97)}
             <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ cellUI.shifts }}" as="cs" hint-placeholder-count="4"><button sc-camel-on-click="{{ cs.go }}" style="min-height:36px;padding:0 14px;border:0;border-radius:999px;background:{{ cs.bg }};color:{{ cs.fg }};font:700 13px var(--f);cursor:pointer">{{ cs.label }}</button></sc-for></div>
           </div>
         </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isHwx }}">
+        <div style="display:flex;flex-direction:column;gap:6px"><span style="font:600 13px var(--f);color:var(--muted)">Sebep</span>
+          <div style="display:flex;padding:3px;border-radius:999px;background:var(--chip)"><sc-for list="{{ hwx.reasons }}" as="hz" hint-placeholder-count="3"><button sc-camel-on-click="{{ hz.go }}" style="flex:1;min-height:40px;padding:0 6px;border:0;border-radius:999px;background:{{ hz.bg }};color:{{ hz.fg }};font:700 13px var(--f);cursor:pointer">{{ hz.label }}</button></sc-for></div>
+        </div>
+        <sc-if value="{{ hwx.isUsed }}"><label style="display:flex;flex-direction:column;gap:6px;font:600 13px var(--f);color:var(--muted)">Kullanıldığı gün · isteğe bağlı<input type="date" value="{{ form.ud }}" sc-camel-on-change="{{ onHwD }}"></label></sc-if>
+        <label style="display:flex;flex-direction:column;gap:6px;font:600 13px var(--f);color:var(--muted)">Açıklama<input placeholder="{{ hwx.ph }}" value="{{ form.t }}" sc-camel-on-change="{{ onHwT }}"></label>
+        <sc-if value="{{ hwx.canUndo }}"><button sc-camel-on-click="{{ undoHwx }}" style="min-height:46px;padding:0 16px;border:0;border-radius:16px;background:var(--tc-soft);color:var(--tc-ink);font:700 14px var(--f);text-align:left;cursor:pointer">Kapatmayı geri al · haftayı yeniden aç</button></sc-if>
       </sc-if>
 
       <sc-if value="{{ isCarry }}">
