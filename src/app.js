@@ -23,7 +23,7 @@ const EMPTYC={type:'empty',raw:'',short:'—',desc:'Atanmadı',h:0,ot:0};
 const PRE={type:'pre',raw:'',short:'—',desc:'İşe giriş öncesi',h:0,ot:0};
 const PRESETS=['08:00-16:00','16:00-24:00','24:00-08:00','09:00-17:00','08:00-20:00','20:00-08:00'];
 const SH_PRE={Sabah:['08:00-16:00','09:00-17:00','08:00-20:00'],Akşam:['16:00-24:00','12:00-20:00','16:00-04:00'],Gece:['24:00-08:00','20:00-08:00','22:00-06:00'],Gündüz:['09:00-17:00','08:00-16:00','10:00-18:00']};
-const CODES=['H-OFF','E-OFF','Y-İZİN','RAPOR'];
+const CODES=['H-OFF','R-TATİL','E-OFF','Y-İZİN','RAPOR'];
 const REASONS=['İstifa','İşveren feshi','Deneme süresinde fesih','Emeklilik','Diğer'];
 const SEED=[];/* başlangıç verisi yok: gerçek personel listesi koda konmaz; veri cihazda ve Firebase'de durur */
 const iso=x=>x.toISOString().slice(0,10);
@@ -72,14 +72,15 @@ function normRaw(raw){const c=String(raw==null?'':raw).trim();if(!c)return '';
   const u=c.toLocaleUpperCase('tr').replace(/\s+/g,'').replace(/İ/g,'I');
   if(u==='OFF'||/^H-?OFF$/.test(u))return 'H-OFF';if(/^[ABE]-?OFF$/.test(u))return 'E-OFF';if(/^(RAPOR|RAPORLU|RP)$/.test(u))return 'RAPOR';
   if(/^(Y-?IZIN|YI|YILLIKIZIN|YILLIK)$/.test(u))return 'Y-İZİN';
+  if(/^(R-?TATIL|RT|RESMITATIL|RESMI|BAYRAM)$/.test(u))return 'R-TATİL';
   return c;}
 function parseCell(raw){
   const c=normRaw(raw);
   const m=c.match(/^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/);
   if(m){const s=+m[1]%24,sm=s*60+(+m[2]),em=(+m[3]%24)*60+(+m[4]),span=r2((((em-sm+1440)%1440)||1440)/60),h=Math.max(0,span-0.5),A=m[2]==='00'?m[1]:m[1]+':'+m[2],B=m[4]==='00'?m[3]:m[3]+':'+m[4];return {type:'work',raw:c,a:A,b:B,short:A+'–'+B,s,span,h,ot:Math.max(0,r2(h-DAY)),eks:Math.max(0,r2(DAY-h)),shift:s>=6&&s<12?'Sabah':s>=12&&s<20?'Akşam':'Gece'};}
-  const map={'H-OFF':['off','H-OFF','Haftalık izin · hafta tatili'],'E-OFF':['eoff','E-OFF','Fazla mesai izni · −7,5 sa'],'Y-İZİN':['yillik','Yİ','Yıllık izin · 1 gün düşer'],'RAPOR':['rapor','RAP','Raporlu · hiçbir izinden düşmez']};
+  const map={'H-OFF':['off','H-OFF','Haftalık izin · hafta tatili'],'E-OFF':['eoff','E-OFF','Fazla mesai izni · −7,5 sa'],'Y-İZİN':['yillik','Yİ','Yıllık izin · 1 gün düşer'],'RAPOR':['rapor','RAP','Raporlu · hiçbir izinden düşmez'],'R-TATİL':['off','R-TATİL','Resmi tatil / bayram · H-OFF sayılır, +1 gün H-OFF alacağı yazılır']};
   const k=map[c]||['empty','—','Boş'];
-  return {type:k[0],raw:c,short:k[1],desc:k[2],h:0,ot:0};
+  return Object.assign({type:k[0],raw:c,short:k[1],desc:k[2],h:0,ot:0},c==='R-TATİL'?{rt:true}:{});
 }
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1]%24)*60+(+m[2]):null;};
 function spOk(raw,t){const p=normRaw(raw).split('-'),s=tmin(p[0]),e=tmin(p[1]),x=tmin(t);if(s==null||e==null||x==null)return false;const span=((e-s+1440)%1440)||1440,off=(x-s+1440)%1440;return off>0&&off<span;}
@@ -154,7 +155,7 @@ function calc(s0){
   const next=addM(s.start,12*(y+1));
   const probEnd=addM(s.start,2),probTotal=diff(probEnd,s.start),probLeft=diff(probEnd,TODAY);
   const months=Math.max(0,Math.floor(diff(ref,s.start)/30.44));
-  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),b11:r2(p11-borc),fmTot:r2(sum(recs,r=>r.h)),bonus:r2(sum(recs,r=>r.c15-r.c11)),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>!(s.hwx||{})[h.w]).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
+  return {e11,e15,given,recs,act,expd,expLeft,p11,p15,alacak:r2(p11+p15),b11:r2(p11-borc),fmTot:r2(sum(recs,r=>r.h)),bonus:r2(sum(recs,r=>r.c15-r.c11)),borc,net,years:y,earned,used,left:earned-used,next,nextIn:diff(next,TODAY),nextEnt:entY(s,y+1),hw:(s.hw||[]).slice().sort(byD),rapD,rapP,rapN:rapD.length,rapYear:rapD.filter(dd=>dd.slice(0,4)===TODAY.slice(0,4)).length,hwDue:(s.hw||[]).filter(h=>!(s.hwx||{})[h.k||h.w]).length,probEnd,probLeft,probPct:Math.min(100,Math.max(0,Math.round((probTotal-probLeft)/probTotal*100))),inProb:s.status!=='left'&&probLeft>0,notStarted:s.start>TODAY,startIn:diff(s.start,TODAY),months};
 }
 const toRaw=(a,b)=>a+'-'+(b==='00:00'?'24:00':b);
 const tenure=c=>c.years>0?c.years+' yıl '+(c.months-c.years*12)+' ay':c.months+' ay';
@@ -197,7 +198,8 @@ function derive(db,all,VW){const R={},SI={};all.forEach(s=>{R[s.id]={fm:[],use:[
       if(c.type==='work'&&c.eks>0)x.use.push({d,h:c.eks,src,note:'Eksik çalışma · '+c.short+' · '+sa(c.h)+' net'});
       if(c.type==='rapor')x.rp.push({d,src});});
       const s=SI[id],end=ds[6];
-      if(rest&&end<=TODAY&&s&&s.start<=ds[0]&&!(s.exit&&s.exit.d<end)&&cs.every(c=>c&&c.type!=='pre'&&c.type!=='empty'))x.hw.push({w,d:end,src});});});
+      if(rest&&end<=TODAY&&s&&s.start<=ds[0]&&!(s.exit&&s.exit.d<end)&&cs.every(c=>c&&c.type!=='pre'&&c.type!=='empty'))x.hw.push({w,k:w,d:end,src});
+      if(s)cs.forEach((c,i)=>{const d=ds[i];if(c&&c.rt&&d<=TODAY&&s.start<=d&&!(s.exit&&s.exit.d<d))x.hw.push({w,k:'r'+d,d,rt:true,src});});});});
   return R;}
 function scanRows(rows,all,w,dismissed){
   const act=all.filter(s=>s.status!=='left');const matched=[],hires=[];
@@ -661,11 +663,11 @@ class Component extends DCLogic {
     if(K==='izin'){
       if(one){const e=E[one.id],c=C[one.id];cols=['Tür','Miktar','Kaynak'];const X=[];
         e.yl.filter(y=>inR(y.d)).forEach(y=>X.push({d:y.d,title:fd(y.d),sub:'Yıllık izin'+(y.note?' · '+y.note:''),vals:['Y-İZİN',y.days?'−'+y.days+' gün':'düşülmedi',y.src],hi:[0,y.days>0,0]}));
-        (c.hw||[]).filter(h=>inR(h.d)).forEach(h=>X.push({d:h.d,title:wkShort(h.w),sub:'Kullanılmayan hafta tatili',vals:['H-OFF yok','1 gün',hwTxt((e.hwx||{})[h.w])||'Açık'],hi:[0,!(e.hwx||{})[h.w],0]}));
+        (c.hw||[]).filter(h=>inR(h.d)).forEach(h=>X.push({d:h.d,title:h.rt?fd(h.d):wkShort(h.w),sub:h.rt?'Resmi tatile denk gelen H-OFF':'Kullanılmayan hafta tatili',vals:[h.rt?'R-TATİL':'H-OFF yok','1 gün',hwTxt((e.hwx||{})[h.k||h.w])||'Açık'],hi:[0,!(e.hwx||{})[h.k||h.w],0]}));
         e.use.filter(u=>inR(u.d)&&u.src!=='Erken çıkış'&&!(u.note||'').startsWith('Eksik')).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:'Fazla mesai izni',vals:['E-OFF','−'+sa(u.h),u.src],hi:[0,0,0]}));
         e.debt.filter(u=>inR(u.d)).forEach(u=>X.push({d:u.d,title:fd(u.d),sub:'Devir borç',vals:['Devir borç','−'+sa(u.h),u.src],hi:[0,1,0]}));
         c.rapP.filter(p=>inR(p.from)||inR(p.to)).forEach(p=>X.push({d:p.from,title:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),sub:'Raporlu · izinden düşmez',vals:['RAPOR',p.n+' gün',p.src],hi:[0,0,0]}));
-        days.forEach(x=>{const cx=cellAt(one.id,x.d);if(cx&&cx.type==='off')X.push({d:x.d,title:fd(x.d),sub:'Haftalık izin',vals:['H-OFF','1 gün','Çizelge'],hi:[0,0,0]});});
+        days.forEach(x=>{const cx=cellAt(one.id,x.d);if(cx&&cx.type==='off')X.push({d:x.d,title:fd(x.d),sub:cx.rt?'Resmi tatil · H-OFF sayıldı':'Haftalık izin',vals:[cx.rt?'R-TATİL':'H-OFF','1 gün','Çizelge'],hi:[0,0,0]});});
         rows=X.sort((x,y)=>-byD(x,y));
         {const tot=c.left+c.net/DAY;summary=[{k:tot<-0.05?'Genel · izin borcu':'Genel · izin hakkı',v:(tot>0.05?'+':tot<-0.05?'−':'')+gn(tot)},{k:'Yıllık izin',v:c.left>0?c.left+' gün var':c.left<0?gn(c.left)+' fazla kullanıldı':'Kalan yok'},{k:'Fazla mesai izni',v:sg(c.net)},{k:'Dönemde yıllık izin',v:sum(e.yl.filter(y=>inR(y.d)),y=>y.days)+' gün'},{k:'Dönemde E-OFF',v:e.use.filter(u=>inR(u.d)&&u.note==='E-OFF').length+' gün'},{k:'Dönemde raporlu',v:c.rapD.filter(inR).length+' gün'}];}
         note='Artı (+) izin hakkı, eksi (−) izin borcu demektir · 1 gün = 7,5 sa · raporlu günler izinden düşmez. '+note;}
@@ -810,9 +812,9 @@ class Component extends DCLogic {
       else{W.cells=W.cells||{};const a=arr7(W.cells[s.id]);a[i]=v;W.cells[s.id]=a;}d.weeks[w]=W;});d.reqs[id]=Object.assign({},r,{status:'onay',applied:true});return d;},s.name+' · talep plana uygulandı ('+ds.length+' gün)');}
   dismiss(id,w){this.commit(d=>{d.dismissed[w]=Object.assign({},d.dismissed[w],{[id]:true});return d;},'Ayrılmadı olarak işaretlendi');if(this.state.sheet==='exit')this.setState({sheet:null});}
   copyPrev(w){const all=Object.values(this.db.staff),pv=weekView(this.db,addD(w,-7),all);
-    this.setPlan(w,cells=>{Object.keys(pv.cells).forEach(id=>{if(this.db.staff[id].status==='left')return;cells[id]=pv.cells[id].map(c=>c&&(c.type==='work'||c.type==='off')?this.st(c.raw,c.loc):null);});return cells;},wkLabel(addD(w,-7))+' vardiyaları kopyalandı (izin kodları hariç)');}
+    this.setPlan(w,cells=>{Object.keys(pv.cells).forEach(id=>{if(this.db.staff[id].status==='left')return;cells[id]=pv.cells[id].map(c=>c&&(c.type==='work'||c.type==='off'&&!c.rt)?this.st(c.raw,c.loc):null);});return cells;},wkLabel(addD(w,-7))+' vardiyaları kopyalandı (izin kodları hariç)');}
   updStaff(id,fn,msg){this.commit(d=>{d.staff[id]=fn(d.staff[id]);return d;},msg);}
-  openHwx(id,w){if(!this.guard('rec',id))return;const x=((this.db.staff[id]||{}).hwx||{})[w]||{};this.setState({sheet:'hwx',form:{id,w,r:x.r||'',t:x.t||'',ud:x.ud||'',had:!!x.r}});}
+  openHwx(id,w,lbl){if(!this.guard('rec',id))return;const x=((this.db.staff[id]||{}).hwx||{})[w]||{};this.setState({sheet:'hwx',form:{id,w,lbl:lbl||'',r:x.r||'',t:x.t||'',ud:x.ud||'',had:!!x.r}});}
   undoHwx(){const f=this.state.form||{};if(!f.id||!this.guard('rec',f.id))return;this.updStaff(f.id,s=>{const h=Object.assign({},s.hwx);delete h[f.w];s.hwx=h;return s;},'Hafta yeniden açıldı');this.setState({sheet:null});}
   openRec(id,k,i){const r=(this.db.staff[id][k]||[])[i];if(!r)return;this.setState({sheet:'rec',form:{k,i,d:r.d,n:String(k==='yl'||k==='rap'?r.days:r.h),note:r.note||'',confirmDel:false}});}
   recAdj(s,r,k,sign){const v=k==='fm'&&r.src==='Manuel'?r.h:k==='use'&&r.src==='Erken çıkış'?-r.h:0;if(!v)return;s.adj=Object.assign({},s.adj);s.adj[r.d]=r2((s.adj[r.d]||0)+sign*v);if(!s.adj[r.d])delete s.adj[r.d];}
@@ -980,14 +982,14 @@ class Component extends DCLogic {
           const PILL={day:['linear-gradient(180deg,#667747,#4b5a31)','#fff'],eve:['linear-gradient(180deg,#c0764d,#c8542b)','#fff'],night:['linear-gradient(180deg,#4d546a,#2e3344)','#fff'],off:['var(--chip2)','var(--muted)'],yillik:['linear-gradient(180deg,#e2683f,#c4471f)','#fff'],eoff:['var(--sand)','var(--sand-ink)'],rapor:['var(--ol-soft)','var(--ol-ink)'],none:['transparent','var(--muted)']},PTX={off:'H-OFF',yillik:'Y-İZİN',eoff:'E-OFF',rapor:'RAPOR'};
           const real=c=>c&&c.type!=='empty'&&c.type!=='pre'?c:null,isVis=v0=>v0.kind==='import'||(v0.kind==='plan'&&v0.pub);
           pt.days.forEach((x,i)=>{const dd=wkDates(pw)[i],c=real(vis?cs[i]:null),k=!c?'none':c.type==='work'?(c.shift==='Akşam'?'eve':c.shift==='Gece'?'night':'day'):(PILL[c.type]?c.type:'off'),td=dd===TODAY,P=PILL[k],long=!!c&&c.type==='work'&&c.short.length>5;
-            Object.assign(x,{pDn:DN[i],pBg:td?'var(--card)':P[0],pFg:td?'var(--ink)':P[1],pT1:!c?'—':c.type==='work'?(long?c.a+'–':c.short):(PTX[c.type]||c.short),pT2:long?c.b:'',pLoc:c&&c.type==='work'&&offHome(c,me.home)?ab(c.loc):'',
+            Object.assign(x,{pDn:DN[i],pBg:td?'var(--card)':P[0],pFg:td?'var(--ink)':P[1],pT1:!c?'—':c.type==='work'?(long?c.a+'–':c.short):(c.rt?'R-TATİL':PTX[c.type]||c.short),pT2:long?c.b:'',pLoc:c&&c.type==='work'&&offHome(c,me.home)?ab(c.loc):'',
               pSh:td?'0 0 0 2.5px #6fbf73,0 10px 20px -12px rgba(40,30,10,.5)':k==='none'?'inset 0 0 0 1.5px var(--line)':k==='off'||k==='eoff'||k==='rapor'?'none':'0 10px 18px -12px rgba(40,30,10,.65)',pGlow:td?'tGlow 2.8s ease-in-out infinite':'none',pDelay:(0.1+i*0.045).toFixed(3)+'s',
               pDot:!x.hasReq?'transparent':x.reqTxt.indexOf('Talebin')===0?'#F2B84B':x.reqTxt.indexOf('Onay')===0?'#6fbf73':'var(--muted)'});});
           const tv=VW(CUR),h0=real(isVis(tv)?(tv.cells[me.id]||[])[dow(TODAY)]:null),tm=addD(TODAY,1),mv=VW(wkStart(tm)),h1=real(isVis(mv)?(mv.cells[me.id]||[])[dow(tm)]:null),isW=!!h0&&h0.type==='work';
           const OFFT={off:'Hafta tatili',eoff:'Mesai izni',yillik:'Yıllık izin',rapor:'Raporlu'},OFFS={off:'İyi dinlenmeler',eoff:'Fazla mesai iznindesin · iyi dinlenmeler',yillik:'İyi tatiller',rapor:'Geçmiş olsun'};
-          pt.hero={label:isW?'Bugünkü vardiyan':'Bugün',big:isW?h0.short:h0?(OFFT[h0.type]||h0.short):isVis(tv)?'Vardiya yok':'Plan bekleniyor',size:isW?(h0.short.length>5?'46px':'68px'):'38px',isWork:isW,noWork:!isW,loc:isW?(h0.loc2?locLbl(h0):LOC[h0.loc].n):'',
-            sub:isW?sa(h0.h)+' · '+h0.shift+(h0.ot>0?' · +'+sa(h0.ot)+' mesai':''):h0?(OFFS[h0.type]||''):isVis(tv)?'Bugün için vardiya atanmadı':'Yönetici planı yayınlayınca burada görünür',
-            tmr:'Yarın · '+(h1?(h1.type==='work'?h1.short+(offHome(h1,me.home)?' · '+locLbl(h1):''):(OFFT[h1.type]||h1.short)):isVis(mv)?'vardiya yok':'plan bekleniyor')};
+          pt.hero={label:isW?'Bugünkü vardiyan':'Bugün',big:isW?h0.short:h0?(h0.rt?'Resmi tatil':OFFT[h0.type]||h0.short):isVis(tv)?'Vardiya yok':'Plan bekleniyor',size:isW?(h0.short.length>5?'46px':'68px'):'38px',isWork:isW,noWork:!isW,loc:isW?(h0.loc2?locLbl(h0):LOC[h0.loc].n):'',
+            sub:isW?sa(h0.h)+' · '+h0.shift+(h0.ot>0?' · +'+sa(h0.ot)+' mesai':''):h0?(h0.rt?'İyi tatiller · iyi dinlenmeler':OFFS[h0.type]||''):isVis(tv)?'Bugün için vardiya atanmadı':'Yönetici planı yayınlayınca burada görünür',
+            tmr:'Yarın · '+(h1?(h1.type==='work'?h1.short+(offHome(h1,me.home)?' · '+locLbl(h1):''):(h1.rt?'Resmi tatil':OFFT[h1.type]||h1.short)):isVis(mv)?'vardiya yok':'plan bekleniyor')};
           pt.goBal=MG?()=>this.setState({tab:'personel',staffId:me.id,det:false}):()=>this.setState({pTab:'bakiye',sheet:null});pt.wkTitle=pw===CUR?'Bu hafta':pw===addD(CUR,7)?'Gelecek hafta':pw===addD(CUR,-7)?'Geçen hafta':wkLabel(pw);pt.wkRange=wkShort(pw);
           const cM=C[me.id],yE=entY(me,Math.max(1,cM.years)),fr=Math.max(0,Math.min(1,cM.left/yE));
           pt.yl={v:(cM.left<0?'−':'')+Math.abs(cM.left),c:cM.left<0?'var(--tc)':'var(--ink)',txt:cM.left>0?'kullanılabilir':cM.left<0?'fazla kullanıldı':'kalan izin yok',dash:(fr*163.4).toFixed(1)+' 163.4',ringC:cM.left<0?'var(--tc)':'var(--ol)'};
@@ -1091,7 +1093,7 @@ class Component extends DCLogic {
       e.yl.forEach((y,i)=>L.push(ED('yl',i,{d:y.d,title:String(y.src).indexOf('Devir')===0?'Devir · kullanılmış yıllık izin':'Yıllık izin',sub:fd(y.d)+' · '+y.src+(y.note?' · '+y.note:''),amt:y.days?'−'+y.days+' gün':'0 gün',c:y.days?RED:T})));
       (cur.rap||[]).forEach((r,i)=>{const to=addD(r.d,(+r.days||1)-1);L.push(ED('rap',i,{d:r.d,title:'Raporlu',sub:(r.days>1?fd(r.d)+' – '+fd(to):fd(r.d))+' · Rapor girişi'+(r.note?' · '+r.note:'')+' · izinden düşmez',amt:r.days+' gün',c:T}));});
       (e.rp||[]).slice().sort(byD).reduce((P,r)=>{const p=P[P.length-1];if(p&&addD(p.to,1)===r.d&&p.src===r.src){p.to=r.d;p.n++;}else P.push({from:r.d,to:r.d,n:1,src:r.src});return P;},[]).forEach(p=>L.push({d:p.from,title:'Raporlu',sub:(p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from))+' · '+p.src+' · izinden düşmez · çizelgeden',amt:p.n+' gün',c:T,canEdit:false,cur:'default',icBg:'transparent'}));
-      c.hw.forEach(h=>L.push({d:h.d,title:'Kullanılmayan hafta tatili',sub:wkShort(h.w)+' · H-OFF yok · '+(hwTxt((cur.hwx||{})[h.w])||'açık'),amt:'1 gün',c:(cur.hwx||{})[h.w]?T:RED,canEdit:false,cur:'default',icBg:'transparent'}));
+      c.hw.forEach(h=>L.push({d:h.d,title:h.rt?'Resmi tatile denk gelen H-OFF':'Kullanılmayan hafta tatili',sub:(h.rt?fd(h.d)+' · R-TATİL':wkShort(h.w)+' · H-OFF yok')+' · '+(hwTxt((cur.hwx||{})[h.k||h.w])||'açık'),amt:'1 gün',c:(cur.hwx||{})[h.k||h.w]?T:RED,canEdit:false,cur:'default',icBg:'transparent'}));
       L.forEach(o=>{if(o.cur==null){o.canEdit=false;o.cur='default';o.icBg='transparent';}});
       L.sort((a,b)=>-byD(a,b));
       const CW=wkDates(CUR),cs=curV.cells[cur.id],isLeft=cur.status==='left';
@@ -1109,8 +1111,8 @@ class Component extends DCLogic {
             ovNext:'Sonraki yıllık izin hakkı '+fd(c.next)+' · +'+c.nextEnt+' gün'};})(),
         annualNote:(c.years===0?'Henüz 1 yıl dolmadı. İlk hak ediş ':c.years+' yıl tamamlandı. Sonraki hak ediş ')+fd(c.next)+' · +'+c.nextEnt+' gün ('+c.nextIn+' gün sonra). Kullanılmayan izin devreder. Yıllık izin hafta tatilini (H-OFF) içermez; ayrı tutulur.'+(()=>{const a=ageAt(cur.birth,c.next);return a!=null&&(a<=18||a>=50)?' Yaş kuralı: en az 20 gün.':'';})(),
         hasRap:c.rapN>0,rapN:c.rapN+' gün',rapYear:c.rapYear+' gün',rapRows:c.rapP.slice().reverse().map(p=>({label:p.n>1?fd(p.from)+' – '+fd(p.to):fd(p.from),src:p.src,n:p.n+' gün'})),
-        ...(()=>{const X=cur.hwx||{},cn=!this.portal||!!this.mg,lst=c.hw.slice().sort((a,b)=>a.w<b.w?1:-1).map(h=>{const x=X[h.w],e6=addD(h.w,6);return {w:h.w,label:fs(h.w)+' – '+fs(e6)+' '+e6.slice(0,4),open:!x,sub:x?hwTxt(x)+(x.by?' · '+x.by:'')+(x.at?' · '+fd(x.at):''):'H-OFF yazılmamış',sc:x?'var(--muted)':'var(--tc)',bx:x?'var(--ol)':'var(--card)',bd:x?'var(--ol)':'var(--line-strong, #b9b2a3)',ck:!!x,op:x?'0.62':'1',cur:cn?'pointer':'default',go:()=>{if(cn)this.openHwx(cur.id,h.w);}};}),opn=lst.filter(r=>r.open),cls=lst.filter(r=>!r.open),all2=!!this.state.hwAll;
-          return {hasHw:lst.length>0,hwOpen:opn.length,hwOpenTxt:opn.length?opn.length+' açık':'Hepsi kapandı',hwOpenC:opn.length?'var(--tc)':'var(--ol)',hwOpenBg:opn.length?'var(--tc-soft)':'var(--ol-soft)',hwRows:opn.concat(all2?cls:[]),hwCls:cls.length,hwHasCls:cls.length>0,hwClsTxt:all2?'Kapatılanları gizle':'Kapatılanları göster ('+cls.length+')',hwCanTick:cn,hwNote:cn?'H-OFF yazılmayan haftalar. Kutucuğa dokunup sebebini yazın (ödendi / kullanıldı / diğer); kapanan hafta açık sayıdan düşer. İzinlere karışmaz.':'H-OFF yazılmayan haftalar. Kapatma işlemini yöneticin yapar.'};})(),
+        ...(()=>{const X=cur.hwx||{},cn=!this.portal||!!this.mg,lst=c.hw.slice().sort((a,b)=>a.d<b.d?1:-1).map(h=>{const K=h.k||h.w,x=X[K],e6=addD(h.w,6),lb=h.rt?DN[dow(h.d)]+' '+fs(h.d)+' '+h.d.slice(0,4):fs(h.w)+' – '+fs(e6)+' '+e6.slice(0,4);return {w:K,label:lb,open:!x,sub:x?hwTxt(x)+(x.by?' · '+x.by:'')+(x.at?' · '+fd(x.at):''):h.rt?'Resmi tatile denk geldi · +1 H-OFF':'H-OFF yazılmamış',sc:x?'var(--muted)':'var(--tc)',bx:x?'var(--ol)':'var(--card)',bd:x?'var(--ol)':'var(--line-strong, #b9b2a3)',ck:!!x,op:x?'0.62':'1',cur:cn?'pointer':'default',go:()=>{if(cn)this.openHwx(cur.id,K,lb);}};}),opn=lst.filter(r=>r.open),cls=lst.filter(r=>!r.open),all2=!!this.state.hwAll;
+          return {hasHw:lst.length>0,hwOpen:opn.length,hwOpenTxt:opn.length?opn.length+' açık':'Hepsi kapandı',hwOpenC:opn.length?'var(--tc)':'var(--ol)',hwOpenBg:opn.length?'var(--tc-soft)':'var(--ol-soft)',hwRows:opn.concat(all2?cls:[]),hwCls:cls.length,hwHasCls:cls.length>0,hwClsTxt:all2?'Kapatılanları gizle':'Kapatılanları göster ('+cls.length+')',hwCanTick:cn,hwNote:cn?'H-OFF yazılmayan haftalar ve resmi tatile (R-TATİL) denk gelen H-OFF’lar. Kutucuğa dokunup sebebini yazın (ödendi / kullanıldı / diğer); kapanan hafta açık sayıdan düşer. İzinlere karışmaz.':'H-OFF yazılmayan haftalar ve resmi tatile denk gelen H-OFF’lar. Kapatma işlemini yöneticin yapar.'};})(),
         p11:sg(c.b11),p11C:sgc(c.b11),p15:sg(c.p15),p15C:sgc(c.p15),borc:neg(c.borc),borcC:c.borc>0?RED:T,net:sg(c.net),netC:sgc(c.net),netBg:c.net<-0.004?'var(--tc-soft)':c.net>0.004?'var(--ol-soft)':'var(--chip)',netTxt:c.net<-0.004?'Eksi bakiye · personel aleyhine. Yeni fazla mesai önce bu eksiyi kapatır.':c.net>0.004?'Artı bakiye · personel lehine (kullanabileceği saat)':'Bakiye sıfır',fmWarn,fmRecs,noRecs:!fmRecs.length,
         left:isLeft,active:!isLeft,exitTxt:isLeft?fd(cur.exit.d)+' · '+cur.exit.reason:'',exitRows:isLeft?exitRows(snap,cur):[],
         hasWeek:!!cs,week:cs?cs.map((x0,i)=>{const x=x0||Object.assign({},EMPTYC,{loc:cur.home}),v=cellView(x,cur.home),a=cur.adj[CW[i]]||0;return Object.assign(v,{dn:DN[i]+' '+(+CW[i].slice(8)),note:a?(a>0?'+':'−')+nf(Math.abs(a)):(v.mark!=='transparent'?LOC[x.loc].s:'')});}):[],
@@ -1199,7 +1201,7 @@ class Component extends DCLogic {
     if(isReq){const s=all.find(x=>x.id===f.who);rqf.isIzin=f.kind==='izin';rqf.isVardiya=f.kind==='vardiya';rqf.textLabel=f.kind==='not'?'Not metni':'Açıklama (isteğe bağlı)';
       rqf.whoOpts=staff.map(x=>({id:x.id,name:x.name+' · '+LOC[x.home].s}));
       rqf.kinds=[['izin','İzin talebi'],['vardiya','Vardiya / saat'],['not','Not']].map(([k,l])=>Object.assign({label:l,go:()=>setF({kind:k})},seg(f.kind===k)));
-      rqf.codes=CODES.map(c=>Object.assign({label:c,sub:parseCell(c).desc,go:()=>setF({code:c})},seg(f.code===c)));
+      rqf.codes=CODES.filter(c=>c!=='R-TATİL').map(c=>Object.assign({label:c,sub:parseCell(c).desc,go:()=>setF({code:c})},seg(f.code===c)));
       rqf.presets=PRESETS.map(t=>{const c=parseCell(t);return Object.assign({label:c.short,sub:sa(c.h)+(c.ot?' +'+nf(c.ot):''),go:()=>setF({val:t,manual:false})},seg(!f.manual&&f.val===t));});
       rqf.locs=[['','Kendi']].concat(Object.keys(LOC).map(L=>[L,LOC[L].s])).map(([k,l])=>Object.assign({label:l,go:()=>setF({loc:k})},seg((f.loc||'')===k)));
       const n=f.from&&f.to&&f.to>=f.from?diff(f.to,f.from)+1:0,w=[];
@@ -1219,9 +1221,9 @@ class Component extends DCLogic {
       ra.curTxt=cc2&&cc2.type!=='empty'?'Çizelgede şu an: '+cc2.short+(cc2.type==='work'?' · '+LOC[cc2.loc].s:''):'Çizelgede bu gün henüz boş.';ra.editCell=()=>this.openCell(r.who,dow(r.from),wkStart(r.from));
       sh={kicker:ra.name,title:'Talep onayı'};saveLabel=r.kind==='not'?'Okundu':'Onayla · plana işle';saveDisabled=r.status!=='bekliyor';preview={label:'',value:'',warn:''};}}
     const isHwx=st.sheet==='hwx',hwx={reasons:[],isUsed:false,canUndo:false,ph:''};
-    if(isHwx){const s=db.staff[f.id],e6=addD(f.w,6);hwx.reasons=[['odendi','Ödendi'],['kullanildi','Kullanıldı'],['diger','Diğer']].map(([k,l])=>Object.assign({label:l,go:()=>setF({r:k})},seg(f.r===k)));hwx.isUsed=f.r==='kullanildi';hwx.canUndo=!!f.had;
+    if(isHwx){const s=db.staff[f.id];hwx.reasons=[['odendi','Ödendi'],['kullanildi','Kullanıldı'],['diger','Diğer']].map(([k,l])=>Object.assign({label:l,go:()=>setF({r:k})},seg(f.r===k)));hwx.isUsed=f.r==='kullanildi';hwx.canUndo=!!f.had;
       hwx.ph=f.r==='odendi'?'Örn. Ağustos 2023 bordrosu':f.r==='kullanildi'?'Örn. sonraki haftaya eklendi':'Sebebi yazın';
-      sh={kicker:s?s.name:'',title:'H-OFF · '+fs(f.w)+' – '+fs(e6)+' '+e6.slice(0,4)};saveLabel='Kapat · hesaptan düş';saveDisabled=!f.r||(f.r==='diger'&&!(f.t||'').trim());
+      sh={kicker:s?s.name:'',title:'H-OFF · '+f.lbl};saveLabel='Kapat · hesaptan düş';saveDisabled=!f.r||(f.r==='diger'&&!(f.t||'').trim());
       preview={label:'Açık H-OFF',value:s?(()=>{const n=calc(E[s.id]).hwDue,was=!!((s.hwx||{})[f.w]);return was?n+' gün':n+' → '+Math.max(0,n-1)+' gün';})():'',warn:f.r==='diger'&&!(f.t||'').trim()?'“Diğer” için sebep yazın.':''};}
     const isCarry=st.sheet==='carry',carry={types:[],modes:[],isY:false,dateLabel:'',amtLabel:''};
     if(isCarry&&cc){const n=+f.n||0,e=E[cur.id];carry.isY=f.type==='yillik';
@@ -1311,7 +1313,7 @@ class Component extends DCLogic {
       pickFile:()=>{this.setState({parseErr:''});this.fileRef.current&&this.fileRef.current.click();},rv,
       applyImport:()=>this.applyImport(),cancelImport:()=>this.setState({step:0,parsed:null}),reimport:()=>this.setState({step:0,parsed:null}),
       doneTitle:st.done?st.done.title:'',doneWk:st.done?wkLabel(st.done.w):'',goDoneWk:()=>st.done&&this.setState({tab:'ciz',wk:st.done.w,day:st.done.w===CUR?ti:0}),
-      rules:[{k:'Tarih',v:'Hafta, “Günler” satırındaki tarihlerden okunur (Pzt–Paz).'},{k:'7,5 sa',v:'1 günlük çalışma periyodu: 7,5 sa çalışma + 0,5 sa yemek ve dinlenme molası. 08–16 vardiyası 7,5 sa net sayılır; üzeri fazla mesaidir.'},{k:'4 ay',v:'Fazla mesai 1:1 alacak olarak yazılır. 4 ay (120 gün) dolduğu gün kullanılmayan saat ×1,5 ile 1:1,5 hanesine geçer (1 sa → 1,5 sa). İzin kullanımı her zaman 1:1 düşülür; mesainin yapıldığı gün kayıtta kalır.'},{k:'H-OFF',v:'Haftalık izin (hafta tatili), Pzt–Paz haftasında 1 gün. H-OFF yazılmayan her hafta “Haftalık off takibi”ne açık olarak düşer; izinlere ve saat havuzlarına karışmaz. Kutucuk işaretlenip sebebi (ödendi / kullanıldı / diğer) yazılınca açık sayıdan düşer. Eski “OFF” kodu H-OFF okunur.'},{k:'Y-İZİN',v:'Yıllık izinden 1 gün düşer. Yıllık izin hafta tatilini içermez: tamamı izinle geçen haftada da H-OFF ayrıca açık yazılır.'},{k:'RAPOR',v:'Raporlu gün. Hiçbir izinden ve saat bakiyesinden düşmez; raporlarda ayrı izlenir.'},{k:'E-OFF',v:'Fazla mesai izni, 7,5 sa düşer: önce 1:1,5, sonra 1:1 havuzundan. Yetmezse 1:1’e eksi yazılır. Eski B-OFF / A-OFF kodları E-OFF okunur.'},{k:'Yeni isim',v:'Kaydı olmayan isim için işe alım uyarısı çıkar; işe giriş günü seçilir, öncesindeki vardiyalar sayılmaz.'},{k:'Eksik isim',v:'Kayıtlı olup çizelgede olmayan personel için “işten ayrıldı mı?” sorulur.'},{k:'Lokasyon',v:'İsmin altındaki lokasyon satırı (Elia, Ortunç, Spa) o gün çalışılan yeri belirler; boşsa kişinin kendi lokasyonu sayılır.'}],
+      rules:[{k:'Tarih',v:'Hafta, “Günler” satırındaki tarihlerden okunur (Pzt–Paz).'},{k:'7,5 sa',v:'1 günlük çalışma periyodu: 7,5 sa çalışma + 0,5 sa yemek ve dinlenme molası. 08–16 vardiyası 7,5 sa net sayılır; üzeri fazla mesaidir.'},{k:'4 ay',v:'Fazla mesai 1:1 alacak olarak yazılır. 4 ay (120 gün) dolduğu gün kullanılmayan saat ×1,5 ile 1:1,5 hanesine geçer (1 sa → 1,5 sa). İzin kullanımı her zaman 1:1 düşülür; mesainin yapıldığı gün kayıtta kalır.'},{k:'H-OFF',v:'Haftalık izin (hafta tatili), Pzt–Paz haftasında 1 gün. H-OFF yazılmayan her hafta “Haftalık off takibi”ne açık olarak düşer; izinlere ve saat havuzlarına karışmaz. Kutucuk işaretlenip sebebi (ödendi / kullanıldı / diğer) yazılınca açık sayıdan düşer. Eski “OFF” kodu H-OFF okunur.'},{k:'R-TATİL',v:'Resmi tatil ya da dini bayram günü, kişinin hafta tatili o güne denk geldiyse yazılır. O haftanın H-OFF’u sayılır ve “Haftalık off takibi”ne +1 gün H-OFF alacağı açılır. Yıllık izinden ve saatten düşmez. Çizelgede “RT”, “BAYRAM” ya da “RESMİ TATİL” de yazılabilir.'},{k:'Y-İZİN',v:'Yıllık izinden 1 gün düşer. Yıllık izin hafta tatilini içermez: tamamı izinle geçen haftada da H-OFF ayrıca açık yazılır.'},{k:'RAPOR',v:'Raporlu gün. Hiçbir izinden ve saat bakiyesinden düşmez; raporlarda ayrı izlenir.'},{k:'E-OFF',v:'Fazla mesai izni, 7,5 sa düşer: önce 1:1,5, sonra 1:1 havuzundan. Yetmezse 1:1’e eksi yazılır. Eski B-OFF / A-OFF kodları E-OFF okunur.'},{k:'Yeni isim',v:'Kaydı olmayan isim için işe alım uyarısı çıkar; işe giriş günü seçilir, öncesindeki vardiyalar sayılmaz.'},{k:'Eksik isim',v:'Kayıtlı olup çizelgede olmayan personel için “işten ayrıldı mı?” sorulur.'},{k:'Lokasyon',v:'İsmin altındaki lokasyon satırı (Elia, Ortunç, Spa) o gün çalışılan yeri belirler; boşsa kişinin kendi lokasyonu sayılır.'}],
       toast:st.toast,sheetOpen:!!st.sheet&&(!!cur||isAssign||isCell||isNew||isHire||isExit||isReq||isReqAct),closeSheet:()=>this.setState({sheet:null}),sh,isManual,isLeave,isStart,isRec,rec,delRec:()=>this.delRec(),needsDate:isManual||isLeave,
       openManual:()=>this.setState({sheet:'manual',form:{type:'fm',d:TODAY,h:1,note:''}}),
       openLeave:()=>this.setState({sheet:'leave',form:{type:'yillik',d:TODAY,n:1}}),
